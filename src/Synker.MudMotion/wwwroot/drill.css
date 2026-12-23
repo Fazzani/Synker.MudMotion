@@ -1,0 +1,56 @@
+/* MotionDrill: the level that leaves is taken out of the flow and slides with the one that enters. */
+.motion-drill {
+    position: relative;
+    min-width: 0;
+}
+
+.motion-drill[data-moving] { overflow: clip; }
+
+.motion-drill-level {
+    --drill-side: 1;
+    min-width: 0;
+    transition: translate var(--drill-duration, 280ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1)),
+        opacity var(--drill-duration, 280ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+}
+
+.motion-drill-level:dir(rtl) { --drill-side: -1; }
+
+.motion-drill-level[data-exit] {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.motion-drill-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-block-end: 8px;
+}
+
+.motion-drill-title {
+    min-width: 0;
+    font: var(--mud-typography-subtitle1-weight, 600) var(--mud-typography-subtitle1-size, 1rem)/1.4 var(--mud-typography-subtitle1-family, inherit);
+    overflow-wrap: anywhere;
+}
+
+/* It only receives the focus to be announced. */
+.motion-drill-title:focus { outline: none; }
+.motion-drill-back .mud-icon-root:dir(rtl) { scale: -1 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-drill-level[data-exit=start] { translate: calc(-100% * var(--drill-side)) 0; }
+    .motion-drill-level[data-exit=end] { translate: calc(100% * var(--drill-side)) 0; }
+}
+
+@starting-style {
+    .motion-drill-level[data-enter] { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+        .motion-drill-level[data-enter=end] { translate: calc(100% * var(--drill-side)) 0; }
+        .motion-drill-level[data-enter=start] { translate: calc(-100% * var(--drill-side)) 0; }
+    }
+}

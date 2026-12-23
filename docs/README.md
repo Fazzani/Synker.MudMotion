@@ -159,6 +159,11 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `MotionProgress` | Display live progress or advance the demo in steps | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
 | Native controls in `motion-surfaces` | Checkbox and radio icons pop when their value changes, the slider thumb grows while pressed, and a field shakes once when validation fails | `MudCheckBox`, `MudRadio`, `MudRating`, `MudSlider`, `MudTextField` |
 | `MotionPresence` | Content plays its exit before Blazor removes it, and reverses if it is shown again mid-exit | `@bind-Visible`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `OnExited` |
+| `MotionMorph` | A button grows into the panel it opens and folds back. Below 600 px, the panel is a sheet that a finger pulls down | `@bind-Open`, `Trigger`, `Label`, `TriggerLabel`, `AlignEnd`, `Shortcut` |
+| `MotionPart` | Content found in both the button and the panel of a `MotionMorph` travels from one to the other | `Name` |
+| `MotionStack<TItem>` | Overlapping items, then how many are left | `Items`, `ItemTemplate`, `Max`, `ItemKey`, `PartName` |
+| `MotionHighlight` | One highlight slides from row to row, with the pointer or the keyboard | `Rows` |
+| `MotionDrill<TValue>` | A list slides away for the details of one row, then comes back. The height follows | `Value`, `Depth`, `Title`, `OnBack`, `BackLabel`, `DurationMs` |
 
 ### Application integration
 
@@ -228,6 +233,47 @@ Blazor removes content as soon as a condition becomes false. Wrap it in `MotionP
 <MotionPresence @bind-Visible="showNotice" Transition="MotionPresenceTransition.Collapse">
     <MudAlert Severity="Severity.Info" ShowCloseIcon="true" CloseIconClicked="() => showNotice = false">Delivery is paused.</MudAlert>
 </MotionPresence>
+```
+
+`MotionMorph`, `MotionHighlight` and `MotionDrill` compose into a menu with levels. Escape goes back one level, then closes the panel. Going back gives the focus to the row that opened the level.
+
+```razor
+<MotionMorph Label="Settings" @bind-Open="open">
+    <Trigger>Settings</Trigger>
+    <ChildContent>
+        <MotionDrill Value="section" Depth="@(section is null ? 0 : 1)" Title="@(name => name)" OnBack="() => section = null">
+            @if (context is null)
+            {
+                <MotionHighlight>
+                    <button type="button" @onclick="@(() => section = "Alerts")">Alerts</button>
+                    <button type="button" @onclick="@(() => section = "Opening hours")">Opening hours</button>
+                </MotionHighlight>
+            }
+            else
+            {
+                <SectionForm Name="context" />
+            }
+        </MotionDrill>
+    </ChildContent>
+</MotionMorph>
+```
+
+Put a `MotionStack` in the button and a `MotionPart` with the same name in each row, and every picture travels to its row.
+
+```razor
+<MotionMorph Label="Couriers" TriggerLabel="Show the couriers">
+    <Trigger>
+        <MotionStack Items="couriers" Max="3" PartName="@(courier => courier.Id)">
+            <ItemTemplate><MudAvatar>@context.Initials</MudAvatar></ItemTemplate>
+        </MotionStack>
+    </Trigger>
+    <ChildContent>
+        @foreach (var courier in couriers)
+        {
+            <p><MotionPart Name="@courier.Id"><MudAvatar>@courier.Initials</MudAvatar></MotionPart> @courier.Name</p>
+        }
+    </ChildContent>
+</MotionMorph>
 ```
 
 ### Motion tokens and scopes

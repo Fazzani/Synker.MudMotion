@@ -17,6 +17,9 @@
 @import './charts.css';
 @import './chart-controls.css';
 @import './combobox.css';
+@import './morph.css';
+@import './drill.css';
+@import './highlight.css';
 
 .mt-reveal {
     display: block;

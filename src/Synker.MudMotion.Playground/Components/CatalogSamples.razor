@@ -23,6 +23,10 @@
                     Description="@T("Tick the box, pick a city or a rating, and drag the slider. Type a name, erase it, then leave the field to see the rejection.", "Cochez la case, choisissez une ville ou une note, puis faites glisser le curseur. Saisissez un nom, effacez-le et quittez le champ pour voir le refus.")" />
 <InteractionExample Title="@T("Enter and exit", "Entrée et sortie")" Effects="Effects" Source="@Presence"
                     Description="@T("Hide the message: it closes before leaving the page and the text below follows it. Show it again during the exit to reverse it.", "Masquez le message : il se referme avant de quitter la page et le texte suivant le suit. Réaffichez-le pendant la sortie pour l’inverser.")" />
+<InteractionExample Anchor="levels" Title="@T("Menu with levels", "Menu à niveaux")" Effects="Effects" Source="@Levels"
+                    Description="@T("Open the menu and move over its rows, then open one. Escape goes back one level, then closes the menu.", "Ouvrez le menu, parcourez ses lignes, puis ouvrez-en une. Échap remonte d’un niveau, puis ferme le menu.")" />
+<InteractionExample Anchor="group" Title="@T("Group that unfolds", "Groupe qui se déplie")" Effects="Effects" Source="@Group"
+                    Description="@T("Open the group: each picture travels to its row, and comes back when you close.", "Ouvrez le groupe : chaque portrait rejoint sa ligne, puis revient à la fermeture.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; }
@@ -91,6 +95,14 @@
             <MudAlert Severity="Severity.Info">{T("Delivery is paused on public holidays.", "Les livraisons sont suspendues les jours fériés.")}</MudAlert>
         </MotionPresence>
         <MudText>{T("Opening hours are updated every Monday.", "Les horaires sont mis à jour chaque lundi.")}</MudText>
+        """;
+
+    private static string Levels => """
+        <StoreMenu Effects="@Effects" />
+        """;
+
+    private static string Group => """
+        <CourierStack Effects="@Effects" />
         """;
 
     private static string Progress => $"""

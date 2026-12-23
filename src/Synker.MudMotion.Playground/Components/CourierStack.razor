@@ -1,0 +1,35 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionMorph Label="@T("Couriers on the road", "Livreurs en tournée")" TriggerLabel="@T("Show the couriers", "Afficher les livreurs")" Class="courier-stack" Effects="Effects">
+    <Trigger>
+        <MotionStack Items="_couriers" Max="3" PartName="@(courier => courier.Name)" Effects="Effects">
+            <ItemTemplate><MudAvatar Size="Size.Small" Style="@Tint(context)">@context.Name[0]</MudAvatar></ItemTemplate>
+        </MotionStack>
+    </Trigger>
+    <ChildContent>
+        <ul>
+            @foreach (var courier in _couriers)
+            {
+                <li>
+                    <MotionPart Name="@courier.Name" Effects="Effects"><MudAvatar Size="Size.Small" Style="@Tint(courier)">@courier.Name[0]</MudAvatar></MotionPart>
+                    <strong>@courier.Name</strong>
+                    <span>@T($"{courier.Done} of {courier.Stops} stops", $"{courier.Done} arrêts sur {courier.Stops}")</span>
+                </li>
+            }
+        </ul>
+    </ChildContent>
+</MotionMorph>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private sealed record Courier(string Name, int Done, int Stops, string Color);
+
+    // Fictional data.
+    private readonly Courier[] _couriers =
+    [
+        new("Nora", 4, 9, "#1f5fa8"), new("Hugo", 7, 7, "#3d7a1c"), new("Inès", 2, 6, "#a62a6b"), new("Tariq", 5, 8, "#8a4b00"), new("Lou", 0, 5, "#6b3fa0"),
+    ];
+
+    private static string Tint(Courier courier) => $"background:{courier.Color};color:#fff";
+}

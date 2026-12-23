@@ -1,0 +1,33 @@
+/* MotionHighlight: one mark behind the rows. Rows keep their own background transparent. */
+.motion-highlight {
+    position: relative;
+    isolation: isolate;
+}
+
+.motion-highlight-mark {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 0;
+    border-radius: var(--mt-highlight-radius, var(--mud-default-borderradius));
+    background: var(--mt-highlight-color, color-mix(in srgb, var(--mud-palette-primary) 12%, transparent));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mt-duration-hover, 150ms);
+}
+
+.motion-highlight-mark[data-shown] { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-highlight-mark[data-shown][data-sliding] {
+        transition: opacity var(--mt-duration-hover, 150ms),
+            translate var(--mt-duration-layout, 250ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1)),
+            width var(--mt-duration-layout, 250ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1)),
+            height var(--mt-duration-layout, 250ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+    }
+}
+
+@media (forced-colors: active) {
+    .motion-highlight-mark { background: Highlight; }
+}

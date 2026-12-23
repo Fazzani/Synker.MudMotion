@@ -83,6 +83,28 @@ async function checkPresence(page, reduced) {
     await presence.waitFor({ state: 'detached' });
 
     await toggle.click();
+    if (!reduced) {
+        // Hold the opening frame while Chrome commits both words.
+        await presence.evaluate(el => {
+            const rows = el.getAnimations().find(a => a.transitionProperty === 'grid-template-rows');
+            rows.pause();
+            rows.currentTime = 0;
+            const field = document.createElement('textarea');
+            el.querySelector('.motion-presence-content').prepend(field);
+            field.focus();
+        });
+        const cdp = await page.context().newCDPSession(page);
+        for (const text of ['café ', 'noir']) {
+            await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length });
+            await cdp.send('Input.insertText', { text });
+        }
+        await cdp.detach();
+        assert.equal(await presence.locator('textarea').inputValue(), 'café noir');
+        await presence.evaluate(el => {
+            el.querySelector('textarea').remove();
+            el.getAnimations().forEach(a => a.play());
+        });
+    }
     await stage.locator('.motion-presence[data-state="visible"][data-enter="true"]').waitFor();
     await message.waitFor();
 

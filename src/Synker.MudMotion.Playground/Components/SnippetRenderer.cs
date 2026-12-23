@@ -31,6 +31,8 @@ internal static class SnippetRenderer
             typeof(MudForm),
             typeof(MudSkeleton),
             typeof(RepositoryPicker),
+            typeof(StoreMenu),
+            typeof(CourierStack),
         ])
         .Select(type => (type.Name, type))
         // Generic native controls use the value type of the examples.

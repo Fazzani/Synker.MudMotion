@@ -1,0 +1,5 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Make a picture or a label travel from a button to its place in the panel it opens.", "The enclosing MotionMorph opens or closes", Section = "gestures")]
+
+<span class="@($"motion-part {Class}".TrimEnd())" data-motion-part="@(EffectsEnabled ? Name : null)">@ChildContent</span>

@@ -1,0 +1,119 @@
+/* MotionMorph: a button grows into its panel. Below 600px, the panel is a sheet at the bottom of the screen. */
+.motion-morph {
+    display: inline-flex;
+}
+
+.motion-morph-trigger {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.motion-morph-trigger:focus-visible, .motion-morph-panel:focus-visible {
+    outline: 3px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.motion-morph-layer {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    z-index: var(--mud-zindex-popover, 1200);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: none;
+}
+
+.motion-morph-panel {
+    position: fixed;
+    inset: var(--morph-y, 12px) auto auto var(--morph-x, 12px);
+    pointer-events: auto;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    height: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: var(--mt-morph-radius, var(--mud-default-borderradius, 20px));
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    box-shadow: var(--mud-elevation-8);
+}
+
+@media (width < 600px) {
+    .motion-morph-layer > .motion-morph-panel {
+        inset: auto 0 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 12px - env(safe-area-inset-top));
+        /* Keep the safe area independent of the host's content padding. */
+        border-bottom: env(safe-area-inset-bottom) solid transparent;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    /* Shows that the panel can be pulled down. */
+    .motion-morph-layer > .motion-morph-panel::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        left: calc(50% - 18px);
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: color-mix(in srgb, currentColor 35%, transparent);
+        pointer-events: none;
+    }
+
+    .motion-morph-layer {
+        background: var(--mud-palette-overlay-dark, color-mix(in srgb, var(--mud-palette-black) 45%, transparent));
+        pointer-events: auto;
+    }
+}
+
+/* MotionPart: named content that travels between the button and the panel. */
+.motion-part {
+    display: inline-grid;
+    flex: none;
+    transform-origin: center;
+}
+
+/* MotionStack: overlapping items, the last one on top. */
+.motion-stack {
+    display: inline-flex;
+    align-items: center;
+}
+
+.motion-stack-item {
+    display: inline-grid;
+    border-radius: var(--mt-stack-radius, 50%);
+    background: var(--mt-stack-surface, var(--mud-palette-surface));
+    box-shadow: 0 0 0 var(--mt-stack-ring, 2px) var(--mt-stack-surface, var(--mud-palette-surface));
+}
+
+.motion-stack-item + .motion-stack-item { margin-inline-start: calc(-1 * var(--mt-stack-overlap, 8px)); }
+.motion-stack-more { margin-inline-start: 6px; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-stack[data-effects] > .motion-stack-item {
+        transition: scale var(--mt-duration-layout) var(--mt-ease-spring), opacity var(--mt-duration-enter), margin var(--mt-duration-layout) var(--mt-ease-out);
+    }
+
+    @starting-style {
+        .motion-stack[data-effects] > .motion-stack-item { scale: .6; opacity: 0; }
+    }
+}

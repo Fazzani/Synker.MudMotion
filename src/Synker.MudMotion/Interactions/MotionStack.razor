@@ -1,0 +1,24 @@
+@namespace Synker.MudMotion
+@typeparam TItem
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Show a few overlapping items, such as avatars or logos, then how many are left.", "An item is added", Section = "gestures")]
+
+<span class="@($"motion-stack {Class}".TrimEnd())" data-effects="@EffectsEnabled">
+    @foreach (var item in Items.Take(Shown))
+    {
+        <span class="motion-stack-item" @key="KeyOf(item)">
+            @if (PartName is null)
+            {
+                @ItemTemplate(item)
+            }
+            else
+            {
+                <MotionPart Name="@PartName(item)" Effects="Effects">@ItemTemplate(item)</MotionPart>
+            }
+        </span>
+    }
+    @if (Items.Count > Shown)
+    {
+        <span class="motion-stack-more">+@(Items.Count - Shown)</span>
+    }
+</span>

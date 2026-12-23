@@ -1,0 +1,7 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@attribute [MotionCatalog("Slide one highlight from row to row in a menu or a list.", "The pointer or the keyboard focus reaches another row", Section = "gestures")]
+
+<div id="@_id" class="@($"motion-highlight {Class}".TrimEnd())"><span class="motion-highlight-mark" aria-hidden="true"></span>@ChildContent</div>

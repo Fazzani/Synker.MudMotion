@@ -1,0 +1,18 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Grow a button into the panel it opens, then fold the panel back into the button.", "Open changes", Section = "gestures")]
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="@($"motion-morph {Class}".TrimEnd())">
+    <button type="button" @ref="_trigger" id="@TriggerId" class="motion-morph-trigger" aria-label="@TriggerLabel" title="@Tip" aria-keyshortcuts="@(Shortcut is null ? null : $"Control+{Shortcut}")" aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@(_mounted ? _id : null)" aria-haspopup="dialog" @onclick="ToggleAsync" @onkeydown="EscapeAsync">@Trigger</button>
+    @if (_mounted)
+    {
+        <div class="motion-morph-layer" inert="@(!_open)">
+            <div id="@_id" class="motion-morph-panel" role="dialog" aria-label="@Label" tabindex="-1"
+                 inert="@(!_open)" aria-hidden="@(!_open ? "true" : null)">@ChildContent</div>
+        </div>
+    }
+</div>

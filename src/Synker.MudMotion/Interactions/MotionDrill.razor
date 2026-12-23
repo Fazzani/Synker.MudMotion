@@ -1,0 +1,23 @@
+@namespace Synker.MudMotion
+@typeparam TValue
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@attribute [MotionCatalog("Go from a short list to the details of one row and back, inside the same panel.", "Value and Depth change", Section = "gestures")]
+
+<div id="@_id" class="@($"motion-drill {Class}".TrimEnd())" data-moving="@(_levels.Count > 1 ? "true" : null)" style="--drill-duration: @(Duration)ms">
+    @foreach (var level in _levels)
+    {
+        <div class="motion-drill-level" @key="level" data-depth="@level.Depth" data-enter="@level.Enter" data-exit="@level.Exit"
+             inert="@(level.Exit is not null)" aria-hidden="@(level.Exit is null ? null : "true")">
+            @if (level.Depth > 0 && Title?.Invoke(level.Value) is { } title)
+            {
+                <div class="motion-drill-header">
+                    <MudIconButton Class="motion-drill-back" Icon="@BackIcon" Size="Size.Small" aria-label="@BackLabel" title="@BackLabel" OnClick="OnBack" />
+                    <div role="heading" aria-level="@HeadingLevel" tabindex="-1" class="motion-drill-title">@title</div>
+                </div>
+            }
+            @ChildContent(level.Value)
+        </div>
+    }
+</div>

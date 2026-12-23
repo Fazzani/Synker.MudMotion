@@ -266,3 +266,14 @@ body:has(.preview-shell)::after {
     .motion-preview-controls .catalog-tabs .mud-tab { padding-inline: .62rem; }
     .motion-preview-controls { font-size: .9rem; }
 }
+
+.store-menu .motion-morph-trigger, .courier-stack .motion-morph-trigger { border-radius: 22px; background: var(--mud-palette-background-gray); }
+.store-menu-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; }
+.courier-stack .motion-stack { padding: 0 14px 0 8px; --mt-stack-surface: var(--mud-palette-background-gray); }
+.store-menu .motion-morph-panel, .courier-stack .motion-morph-panel { padding: 16px; text-align: start; }
+@media (width >= 600px) { .store-menu .motion-morph-panel, .courier-stack .motion-morph-panel { width: 320px; } }
+.store-menu-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.store-menu-row span { flex: 1; }
+.store-menu-row:focus-visible { outline: 2px solid var(--mud-palette-primary); border-radius: 8px; }
+.courier-stack ul { margin: 0; padding: 0; list-style: none; }
+.courier-stack li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 48px; }

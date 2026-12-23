@@ -870,6 +870,78 @@
       ]
     },
     {
+      "name": "MotionDrill",
+      "section": "gestures",
+      "need": "Go from a short list to the details of one row and back, inside the same panel.",
+      "trigger": "Value and Depth change",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "TValue",
+          "description": "Level to show. The host changes it when a row is chosen.",
+          "required": true
+        },
+        {
+          "name": "Depth",
+          "type": "int",
+          "description": "How deep the level is, zero for the first one. It gives the direction of the motion.",
+          "default": "0",
+          "required": true
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment<TValue>",
+          "description": "Content of a level. It must only depend on the value it receives, since a level still leaving is rendered with its own.",
+          "required": true
+        },
+        {
+          "name": "Title",
+          "type": "Func<TValue, string>",
+          "description": "Title of a level below the first one, shown next to the back button. Return null to draw your own header."
+        },
+        {
+          "name": "OnBack",
+          "type": "EventCallback",
+          "description": "Raised by the back button and by Escape below the first level. The host then sets the previous level."
+        },
+        {
+          "name": "BackLabel",
+          "type": "string",
+          "description": "Accessible name and tooltip of the back button.",
+          "default": "Back"
+        },
+        {
+          "name": "BackIcon",
+          "type": "string",
+          "description": "SVG icon of the back button."
+        },
+        {
+          "name": "HeadingLevel",
+          "type": "int",
+          "description": "Heading level of the title, from 1 to 6.",
+          "default": "3"
+        },
+        {
+          "name": "DurationMs",
+          "type": "int",
+          "description": "Length of the motion, clamped to 0–1000 milliseconds.",
+          "default": "280"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the container."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionFields",
       "section": "controls",
       "need": "Demonstrate focus feedback on outlined and underlined MudBlazor fields.",
@@ -915,6 +987,37 @@
           "type": "string",
           "description": "Label of the checkbox that shows the selection in the preview.",
           "default": "Show the choice in the preview"
+        }
+      ]
+    },
+    {
+      "name": "MotionHighlight",
+      "section": "gestures",
+      "need": "Slide one highlight from row to row in a menu or a list.",
+      "trigger": "The pointer or the keyboard focus reaches another row",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Rows",
+          "type": "string",
+          "description": "CSS selector of the rows.",
+          "default": "a[href], button, [role=menuitem], [role=option]"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content that holds the rows."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the container."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
         }
       ]
     },
@@ -1072,6 +1175,107 @@
           "type": "int",
           "description": "Width and height of the decorative character in CSS pixels.",
           "default": "96"
+        }
+      ]
+    },
+    {
+      "name": "MotionMorph",
+      "section": "gestures",
+      "need": "Grow a button into the panel it opens, then fold the panel back into the button.",
+      "trigger": "Open changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Open",
+          "type": "bool",
+          "description": "Shows the panel. A change during the motion reverses it from its current state.",
+          "default": "false"
+        },
+        {
+          "name": "OpenChanged",
+          "type": "EventCallback<bool>",
+          "description": "Raised when the trigger, Escape or a press outside opens or closes the panel."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the panel.",
+          "required": true
+        },
+        {
+          "name": "TriggerLabel",
+          "type": "string",
+          "description": "Accessible name of the button, when its content is only an icon."
+        },
+        {
+          "name": "TriggerId",
+          "type": "string",
+          "description": "Id of the button, for a host that gives it the focus."
+        },
+        {
+          "name": "Shortcut",
+          "type": "string",
+          "description": "Letter that presses the button with Ctrl, from anywhere in the page. Closing then gives the focus back to where it was."
+        },
+        {
+          "name": "Trigger",
+          "type": "RenderFragment",
+          "description": "Content of the button.",
+          "required": true
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content of the panel.",
+          "required": true
+        },
+        {
+          "name": "AlignEnd",
+          "type": "bool",
+          "description": "Aligns the panel with the end edge of the button instead of its start edge.",
+          "default": "false"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the wrapper."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionPart",
+      "section": "gestures",
+      "need": "Make a picture or a label travel from a button to its place in the panel it opens.",
+      "trigger": "The enclosing MotionMorph opens or closes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": "Same name in the button and in the panel. Without a counterpart, the content enters with the panel.",
+          "required": true
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content that travels."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the element."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
         }
       ]
     },
@@ -1410,6 +1614,54 @@
           "name": "ChildContent",
           "type": "RenderFragment",
           "description": "Content governed by the scope."
+        }
+      ]
+    },
+    {
+      "name": "MotionStack",
+      "section": "gestures",
+      "need": "Show a few overlapping items, such as avatars or logos, then how many are left.",
+      "trigger": "An item is added",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<TItem>",
+          "description": "Items to show, in order.",
+          "required": true
+        },
+        {
+          "name": "ItemTemplate",
+          "type": "RenderFragment<TItem>",
+          "description": "Content of one item, usually a round picture.",
+          "required": true
+        },
+        {
+          "name": "Max",
+          "type": "int",
+          "description": "Most items to show before the count of the others. At least one.",
+          "default": "4"
+        },
+        {
+          "name": "ItemKey",
+          "type": "Func<TItem, object>",
+          "description": "Stable identity of an item. Defaults to the item itself."
+        },
+        {
+          "name": "PartName",
+          "type": "Func<TItem, string>",
+          "description": "Name of the `MotionPart` an item becomes in the panel of the enclosing `MotionMorph`."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the stack."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
         }
       ]
     },

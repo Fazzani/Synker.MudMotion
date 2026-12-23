@@ -15,6 +15,11 @@
     overflow: hidden;
 }
 
+/* A zero-height clip resets Chrome's caret after an IME commit during entry. */
+.motion-presence[data-state="visible"][data-transition="collapse"] > .motion-presence-content {
+    min-block-size: 1px;
+}
+
 .motion-presence[data-state="exiting"] {
     transition-duration: var(--presence-exit, var(--mt-duration-exit, 160ms));
     transition-timing-function: var(--mt-ease-in, cubic-bezier(.55, 0, .85, .55));

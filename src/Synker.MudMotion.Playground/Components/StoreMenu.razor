@@ -1,0 +1,51 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionMorph Label="@T("Store settings", "Réglages du magasin")" Class="store-menu" @bind-Open="_open" @bind-Open:after="Reset" Effects="Effects">
+    <Trigger><span class="store-menu-trigger"><MudIcon Icon="@Icons.Material.Outlined.Tune" />@T("Store settings", "Réglages du magasin")</span></Trigger>
+    <ChildContent>
+        <MotionDrill Value="_section" Depth="@(_section is null ? 0 : 1)" Title="@(section => section)" OnBack="() => _section = null" Effects="Effects">
+            @if (context is null)
+            {
+                <MotionHighlight Effects="Effects">
+                    @foreach (var section in Sections)
+                    {
+                        <button type="button" class="store-menu-row" @onclick="() => _section = section.Name">
+                            <MudIcon Icon="@section.Icon" Size="Size.Small" />
+                            <span>@section.Name</span>
+                            <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Size="Size.Small" />
+                        </button>
+                    }
+                </MotionHighlight>
+            }
+            else
+            {
+                @foreach (var line in Sections.First(section => section.Name == context).Lines)
+                {
+                    <MudCheckBox T="bool" Value="true" Label="@line" />
+                }
+            }
+        </MotionDrill>
+    </ChildContent>
+</MotionMorph>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private sealed record Section(string Name, string Icon, string[] Lines);
+
+    private string? _section;
+    private bool _open;
+
+    // The menu always opens on its first level.
+    private void Reset() { if (_open) _section = null; }
+
+    private static Section[] Sections =>
+    [
+        new(T("Opening hours", "Horaires"), Icons.Material.Outlined.Schedule,
+            [T("Open on Sundays", "Ouvert le dimanche"), T("Closed on public holidays", "Fermé les jours fériés"), T("Late opening on Thursdays", "Nocturne le jeudi")]),
+        new(T("Deliveries", "Livraisons"), Icons.Material.Outlined.LocalShipping,
+            [T("Deliver to the counter", "Livrer au comptoir")]),
+        new(T("Alerts", "Alertes"), Icons.Material.Outlined.Notifications,
+            [T("Low stock", "Stock faible"), T("Late delivery", "Livraison en retard")]),
+    ];
+}
