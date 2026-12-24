@@ -1,0 +1,36 @@
+.motion-copy-icons {
+    display: grid;
+}
+
+.motion-copy .mud-icon-root {
+    grid-area: 1 / 1;
+    transition: opacity var(--mt-duration-enter, 200ms) var(--mt-ease-out, ease-out),
+        scale var(--mt-duration-enter, 200ms) var(--mt-ease-out, ease-out),
+        rotate var(--mt-duration-enter, 200ms) var(--mt-ease-out, ease-out);
+}
+
+.motion-copy-done { color: var(--mud-palette-success); }
+.motion-copy-error { color: var(--mud-palette-error); }
+
+.motion-copy:not([data-state="idle"]) .motion-copy-idle,
+.motion-copy:not([data-state="copied"]) .motion-copy-done,
+.motion-copy:not([data-state="error"]) .motion-copy-error {
+    opacity: 0;
+    scale: .4;
+    rotate: -35deg;
+}
+
+.motion-copy[data-effects="off"] .mud-icon-root { transition: none; }
+
+.motion-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-copy .mud-icon-root { transition: none; }
+}

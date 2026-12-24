@@ -277,3 +277,6 @@ body:has(.preview-shell)::after {
 .store-menu-row:focus-visible { outline: 2px solid var(--mud-palette-primary); border-radius: 8px; }
 .courier-stack ul { margin: 0; padding: 0; list-style: none; }
 .courier-stack li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 48px; }
+
+.guest-list { width: min(100%, 320px); }
+.guest { display: flex; align-items: center; justify-content: space-between; padding-block: 2px; border-bottom: 1px solid var(--mud-palette-lines-default); }

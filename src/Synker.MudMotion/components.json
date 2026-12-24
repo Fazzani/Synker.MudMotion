@@ -484,6 +484,61 @@
       ]
     },
     {
+      "name": "MorphIcon",
+      "section": "gestures",
+      "need": "Turn one line icon into another inside a button you already have, for example the toggle of a sidebar.",
+      "trigger": "Active changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Active",
+          "type": "bool",
+          "description": "Shows `ActivePath` instead of `Path`.",
+          "default": "false"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "description": "SVG path at rest, drawn as a line.",
+          "required": true
+        },
+        {
+          "name": "ActivePath",
+          "type": "string",
+          "description": "SVG path once active. Use the same commands in the same order as `Path`, or the icon switches without morphing.",
+          "required": true
+        },
+        {
+          "name": "Frame",
+          "type": "string",
+          "description": "Optional SVG path that stays in place in both states."
+        },
+        {
+          "name": "ViewBox",
+          "type": "string",
+          "description": "View box of the paths.",
+          "default": "0 0 24 24"
+        },
+        {
+          "name": "StrokeWidth",
+          "type": "int",
+          "description": "Line width, in view box units.",
+          "default": "2"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the icon. It is 1.5rem wide unless they say otherwise."
+        }
+      ]
+    },
+    {
       "name": "MorphIconButton",
       "section": "gestures",
       "need": "Toggle a menu or drawer with an icon that turns from lines into a cross.",
@@ -871,6 +926,99 @@
       ]
     },
     {
+      "name": "MotionCopyButton",
+      "section": "actions",
+      "need": "Copy a value and confirm it in place: the icon turns into a check, then comes back.",
+      "trigger": "Press",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "description": "Text to copy. Ignored when `OnCopy` is set."
+        },
+        {
+          "name": "OnCopy",
+          "type": "Func<Task<bool>>",
+          "description": "Does the copy instead, for example when the text must be loaded first. Returns whether it succeeded."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name and tooltip of the button.",
+          "default": "Copy"
+        },
+        {
+          "name": "CopiedLabel",
+          "type": "string",
+          "description": "Announced to assistive technology after a copy.",
+          "default": "Copied"
+        },
+        {
+          "name": "ErrorLabel",
+          "type": "string",
+          "description": "Announced to assistive technology when the copy fails.",
+          "default": "Copy denied"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "description": "Icon shown at rest."
+        },
+        {
+          "name": "CopiedIcon",
+          "type": "string",
+          "description": "Icon shown after a copy."
+        },
+        {
+          "name": "ErrorIcon",
+          "type": "string",
+          "description": "Icon shown when the copy fails."
+        },
+        {
+          "name": "ViewBox",
+          "type": "string",
+          "description": "View box shared by the three icons, for icon sets that do not use a 24 px grid.",
+          "default": "0 0 24 24"
+        },
+        {
+          "name": "ResetAfterMs",
+          "type": "int",
+          "description": "Time before the first icon comes back, clamped to 500–10000 milliseconds.",
+          "default": "2000"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "Size of the button.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "Color of the icon at rest.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the button.",
+          "default": "false"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the button."
+        }
+      ]
+    },
+    {
       "name": "MotionDonutChart",
       "section": "charts",
       "need": "Compare category shares of a total.",
@@ -1167,6 +1315,70 @@
           "type": "bool",
           "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
           "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionList",
+      "section": "foundation",
+      "need": "Add and remove rows without a jump: a removed row fades out and its neighbours close up, for example an inbox, comments or tags.",
+      "trigger": "Rows added to or removed from Items",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Items",
+          "type": "IEnumerable<TItem>",
+          "description": "Rows to show, in order. Removing one plays its exit, then takes it out of the DOM.",
+          "required": true
+        },
+        {
+          "name": "ItemKey",
+          "type": "Func<TItem, object>",
+          "description": "Stable, unique identity of a row. The row itself by default, so provide one when an edit replaces the item."
+        },
+        {
+          "name": "ItemTemplate",
+          "type": "RenderFragment<TItem>",
+          "description": "Content of one row. Put the space between rows inside it, so that the space closes too.",
+          "required": true
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name. When set, the rows are announced as a list."
+        },
+        {
+          "name": "Transition",
+          "type": "MotionPresenceTransition",
+          "description": "How rows enter and leave.",
+          "default": "MotionPresenceTransition.Collapse"
+        },
+        {
+          "name": "EnterDurationMs",
+          "type": "int",
+          "description": "Entrance length, clamped to 0–1000 milliseconds.",
+          "default": "200"
+        },
+        {
+          "name": "ExitDurationMs",
+          "type": "int",
+          "description": "Time a removed row stays in the DOM while it leaves, clamped to 0–1000 milliseconds.",
+          "default": "160"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes of the list."
+        },
+        {
+          "name": "RowClass",
+          "type": "string",
+          "description": "CSS classes added to the wrapper of each row."
         }
       ]
     },

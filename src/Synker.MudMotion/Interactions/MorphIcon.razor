@@ -1,0 +1,29 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Turn one line icon into another inside a button you already have, for example the toggle of a sidebar.", "Active changes", Section = "gestures")]
+
+<svg class="@($"motion-morph-icon {Class}".TrimEnd())" viewBox="@ViewBox" fill="none" stroke="currentColor" stroke-width="@StrokeWidth" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true" focusable="false" data-effects="@(EffectsEnabled ? "on" : "off")">
+    @if (Frame is not null)
+    {
+        <path d="@Frame" />
+    }
+    <path class="motion-morph-icon-path" d="@(Active ? ActivePath : Path)" />
+</svg>
+
+@code {
+    /// <summary>Shows <see cref="ActivePath"/> instead of <see cref="Path"/>.</summary>
+    [Parameter] public bool Active { get; set; }
+    /// <summary>SVG path at rest, drawn as a line.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+    /// <summary>SVG path once active. Use the same commands in the same order as <see cref="Path"/>, or the icon switches without morphing.</summary>
+    [Parameter, EditorRequired] public string ActivePath { get; set; } = "";
+    /// <summary>Optional SVG path that stays in place in both states.</summary>
+    [Parameter] public string? Frame { get; set; }
+    /// <summary>View box of the paths.</summary>
+    [Parameter] public string ViewBox { get; set; } = "0 0 24 24";
+    /// <summary>Line width, in view box units.</summary>
+    [Parameter] public int StrokeWidth { get; set; } = 2;
+    /// <summary>CSS classes added to the icon. It is 1.5rem wide unless they say otherwise.</summary>
+    [Parameter] public string? Class { get; set; }
+}

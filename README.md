@@ -58,4 +58,16 @@ Add a switch to an interactive page to toggle the sliding tab indicator.
 
 Hover, focus or tap a portrait to read a name. The counter shows the remaining names. Each `MotionAvatar` takes a stable, unique nonempty key, a name and an optional image URL. Initials replace missing images. `Limit` defaults to four. Use `Label` to name the group, `Class` to style it and `Effects="false"` to disable motion.
 
+Keep a list steady while rows come and go, and confirm a copy in place:
+
+```razor
+<MotionList Items="_guests" ItemKey="@(guest => guest.Id)" Label="Guests">
+    <ItemTemplate>
+        <div class="guest">@context.Name <MotionCopyButton Text="@context.Email" Label="Copy the address" /></div>
+    </ItemTemplate>
+</MotionList>
+```
+
+`MotionList` keeps a removed row in the DOM while it leaves, then drops it. Give each item a stable, unique `ItemKey` and put the space between rows inside `ItemTemplate`. `MotionCopyButton` copies `Text`, or calls `OnCopy` when the text must be loaded first: return `false` to show the error icon.
+
 [Component catalog](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#component-catalog) · [Local development](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#local-development) · [llms.txt](https://mudblazor-transition.onrender.com/llms.txt) · [components.json](https://mudblazor-transition.onrender.com/components.json)

@@ -1,0 +1,14 @@
+:where(.motion-morph-icon) {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+}
+
+.motion-morph-icon-path {
+    transition: d var(--mt-duration-layout, 250ms) var(--mt-ease-in-out, ease-in-out);
+}
+
+.motion-morph-icon[data-effects="off"] .motion-morph-icon-path { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-morph-icon-path { transition: none; }
+}

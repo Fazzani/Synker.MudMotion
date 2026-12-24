@@ -1,0 +1,97 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IDisposable
+@inject IJSRuntime JS
+@attribute [MotionCatalog("Copy a value and confirm it in place: the icon turns into a check, then comes back.", "Press", Section = "actions")]
+
+<MudIconButton Class="@($"motion-copy {Class}".TrimEnd())" Size="Size" Color="Color" Disabled="Disabled" Ripple="false" OnClick="CopyAsync"
+               aria-label="@Label" title="@Label" data-state="@_state" data-effects="@(EffectsEnabled ? "on" : "off")">
+    <span class="motion-copy-icons">
+        <MudIcon Class="motion-copy-idle" Icon="@Icon" ViewBox="@ViewBox" />
+        <MudIcon Class="motion-copy-done" Icon="@CopiedIcon" ViewBox="@ViewBox" />
+        <MudIcon Class="motion-copy-error" Icon="@ErrorIcon" ViewBox="@ViewBox" />
+    </span>
+</MudIconButton>
+<span class="motion-copy-status" role="status">@(_state switch { "copied" => CopiedLabel, "error" => ErrorLabel, _ => null })</span>
+
+@code {
+    /// <summary>Text to copy. Ignored when <see cref="OnCopy"/> is set.</summary>
+    [Parameter] public string Text { get; set; } = "";
+    /// <summary>Does the copy instead, for example when the text must be loaded first. Returns whether it succeeded.</summary>
+    [Parameter] public Func<Task<bool>>? OnCopy { get; set; }
+    /// <summary>Accessible name and tooltip of the button.</summary>
+    [Parameter] public string Label { get; set; } = T("Copy", "Copier");
+    /// <summary>Announced to assistive technology after a copy.</summary>
+    [Parameter] public string CopiedLabel { get; set; } = T("Copied", "Copié");
+    /// <summary>Announced to assistive technology when the copy fails.</summary>
+    [Parameter] public string ErrorLabel { get; set; } = T("Copy denied", "Copie refusée");
+    /// <summary>Icon shown at rest.</summary>
+    [Parameter] public string Icon { get; set; } = Icons.Material.Outlined.ContentCopy;
+    /// <summary>Icon shown after a copy.</summary>
+    [Parameter] public string CopiedIcon { get; set; } = Icons.Material.Outlined.Check;
+    /// <summary>Icon shown when the copy fails.</summary>
+    [Parameter] public string ErrorIcon { get; set; } = Icons.Material.Outlined.ErrorOutline;
+    /// <summary>View box shared by the three icons, for icon sets that do not use a 24 px grid.</summary>
+    [Parameter] public string ViewBox { get; set; } = "0 0 24 24";
+    /// <summary>Time before the first icon comes back, clamped to 500–10000 milliseconds.</summary>
+    [Parameter] public int ResetAfterMs { get; set; } = 2000;
+    /// <summary>Size of the button.</summary>
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>Color of the icon at rest.</summary>
+    [Parameter] public Color Color { get; set; } = Color.Default;
+    /// <summary>Disables the button.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>CSS classes added to the button.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    private CancellationTokenSource? _reset;
+    private string _state = "idle";
+    private bool _busy;
+
+    private async Task CopyAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            _state = await WriteAsync() ? "copied" : "error";
+        }
+        finally
+        {
+            _busy = false;
+        }
+        _reset?.Cancel();
+        _reset = new();
+        _ = ResetAsync(_reset.Token);
+    }
+
+    private async Task<bool> WriteAsync()
+    {
+        if (OnCopy is not null) return await OnCopy();
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Text);
+            return true;
+        }
+        catch (JSException)
+        {
+            return false;
+        }
+    }
+
+    private async Task ResetAsync(CancellationToken cancel)
+    {
+        try
+        {
+            await Task.Delay(Math.Clamp(ResetAfterMs, 500, 10_000), cancel);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        _state = "idle";
+        StateHasChanged();
+    }
+
+    public void Dispose() => _reset?.Cancel();
+}

@@ -16,8 +16,26 @@
 
 <InteractionExample Title="@T("Delivery team", "Équipe de livraison")" Effects="Effects" Source="@Avatars"
                     Description="@T("Hover, focus or tap a portrait to see a name. The count reveals the rest of the team.", "Survolez un portrait, touchez-le ou utilisez Tab pour lire un nom. Le compteur révèle les autres membres.")" />
+<InteractionExample Title="@T("Guest list", "Liste d’invités")" Effects="Effects" Source="@Guests"
+                    Description="@T("Remove a guest: the row fades out and the others close up. Undo brings the guest back to the same place.", "Retirez un invité : sa ligne s’efface et les autres se resserrent. Annuler le remet à sa place.")" />
+<InteractionExample Title="@T("Copy button", "Bouton Copier")" Effects="Effects" Source="@Copy"
+                    Description="@T("Copy the booking code. The icon turns into a check, then comes back.", "Copiez le code de réservation. L’icône devient une coche, puis revient.")" />
+<InteractionExample Title="@T("Sidebar toggle", "Bouton du panneau latéral")" Effects="Effects" Source="@Sidebar"
+                    Description="@T("Fold the sidebar: its edge turns into an arrow that shows the way back.", "Repliez le panneau : son bord devient une flèche qui montre comment le rouvrir.")" />
 
 @code {
+    private static string Sidebar => $"""
+        <SidebarToggle Label="{T("Sidebar", "Panneau latéral")}" Effects="@Effects" />
+        """;
+
+    private static string Guests => $"""
+        <GuestList Label="{T("Guests", "Invités")}" Effects="@Effects" />
+        """;
+
+    private static string Copy => $"""
+        <MotionCopyButton Text="RIDGE-2048" Label="{T("Copy the booking code", "Copier le code de réservation")}" Effects="@Effects" />
+        """;
+
     private static string Avatars => $"""
         <DeliveryTeam Label="{T("Delivery team", "Équipe de livraison")}" Limit="4" Effects="@Effects" />
         """;

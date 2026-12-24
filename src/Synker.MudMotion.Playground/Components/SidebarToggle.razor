@@ -1,0 +1,13 @@
+@namespace Synker.MudMotion.Playground
+
+<MudIconButton aria-label="@Label" title="@Label" aria-expanded="@(_open ? "true" : "false")" OnClick="() => _open = !_open">
+    <MorphIcon Active="@(!_open)" Frame="M5 4H19A2 2 0 0 1 21 6V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V6A2 2 0 0 1 5 4Z"
+               Path="M9 4L9 12L9 20" ActivePath="M11 9L14 12L11 15" Effects="Effects" />
+</MudIconButton>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string? Label { get; set; }
+
+    private bool _open = true;
+}

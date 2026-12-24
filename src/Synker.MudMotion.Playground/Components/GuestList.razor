@@ -1,0 +1,36 @@
+@namespace Synker.MudMotion.Playground
+
+<div class="guest-list">
+    <MotionList Items="_guests" ItemKey="@(guest => guest)" Label="@Label" Effects="Effects">
+        <ItemTemplate>
+            <div class="guest">
+                <span>@context</span>
+                <MudIconButton Icon="@Icons.Material.Outlined.Close" aria-label="@T($"Remove {context}", $"Retirer {context}")"
+                               title="@T("Remove", "Retirer")" OnClick="() => RemoveAsync(context)" />
+            </div>
+        </ItemTemplate>
+    </MotionList>
+    <MudButton @ref="_undo" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Undo">@T("Undo", "Annuler")</MudButton>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string? Label { get; set; }
+
+    private readonly List<string> _guests = ["Inès Morel", "Noa Petit", "Mila Chen", "Sam Roy"];
+    private readonly Stack<(int Index, string Guest)> _removed = [];
+    private MudButton? _undo;
+
+    // The button that was pressed leaves with its row, so the focus moves to the way back.
+    private async Task RemoveAsync(string guest)
+    {
+        _removed.Push((_guests.IndexOf(guest), guest));
+        _guests.Remove(guest);
+        if (_undo is not null) await _undo.FocusAsync();
+    }
+
+    private void Undo()
+    {
+        if (_removed.TryPop(out var last)) _guests.Insert(Math.Min(last.Index, _guests.Count), last.Guest);
+    }
+}

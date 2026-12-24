@@ -102,6 +102,7 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `MotionMascot` | Motte uses the [Bot Avatars](https://libraries.dev/bots) Canvas renderer (MIT). Load `transition.js` and provide a separate accessible status label. | `State` (`MascotState.Idle`, `Working`, `Sleeping`, `Success`, `Error`), `Shape` (18 silhouettes, `MascotShape.Pebble` by default), `Texture` (`MascotTexture.Fabric`, `Plastic`, `Smooth`, `Crisp`, `Flat`), `Color` (`Color.Default` preserves the shape’s color), `Size` (96 px by default), `Effects` |
 | `ThinkingStates` | A shimmer follows three stages of progress | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
+| `MotionCopyButton` | The icon turns into a check once the text is copied, then comes back | `Text`, `OnCopy`, `Label`, `CopiedLabel`, `ErrorLabel`, `Icon`, `CopiedIcon`, `ViewBox`, `ResetAfterMs` |
 | `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns; `Failed` stops it in the error color | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |
 
 ### [Charts and scroll reveals](https://mudblazor-transition.onrender.com/interactions#charts)
@@ -140,6 +141,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `NotificationBell` | The bell rings on arrival and the badge updates or fades out at zero | `Count`, `OnClick`, `ArrivalVersion`, `Compact`, `Label`, `MaxBadgeCount` |
 | `SpinningCounter` | Reels expand to fit any nonnegative `int`. `MinDigits` pads with zeros (default 3, range 1–10). The optional button draws from 0 to 999. | `Value`, `InitialValue`, `MinDigits`, `ButtonText` |
 | `MorphIconButton` | The menu lines rotate into a cross | `Open`, `Color`, `Label` |
+| `MorphIcon` | One line icon turns into another inside a button you already have | `Active`, `Path`, `ActivePath`, `Frame`, `ViewBox`, `StrokeWidth`, `Class` |
 | `LikeButton` | The heart fills and releases particles | `Liked`, `Variant`, `Color`, `ChildContent` |
 | `PhysicsDragDrop` | A tile moves between two zones and springs back on release | `ChildContent`, zone labels |
 | `TiltCard` | A 3D tilt and a highlight follow the pointer | `MaxTilt`, `ChildContent` |
@@ -160,6 +162,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `MotionProgress` | Display live progress or advance the demo in steps | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
 | Native controls in `motion-surfaces` | Checkbox and radio icons pop when their value changes, the slider thumb grows while pressed, and a field shakes once when validation fails | `MudCheckBox`, `MudRadio`, `MudRating`, `MudSlider`, `MudTextField` |
 | `MotionPresence` | Content plays its exit before Blazor removes it, and reverses if it is shown again mid-exit | `@bind-Visible`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `OnExited` |
+| `MotionList<TItem>` | A removed row fades out and its neighbours close up. A new row opens its place | `Items`, `ItemKey`, `ItemTemplate`, `Label`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `RowClass` |
 | `MotionMorph` | A button grows into the panel it opens and folds back. Below 600 px, the panel is a sheet that a finger pulls down | `@bind-Open`, `Trigger`, `Label`, `TriggerLabel`, `AlignEnd`, `Shortcut` |
 | `MotionPart` | Content found in both the button and the panel of a `MotionMorph` travels from one to the other | `Name` |
 | `MotionAvatarGroup` | Hover, focus or tap a portrait to identify someone. The count reveals the remaining names. | `Items` (`IReadOnlyList<MotionAvatar>`), `Limit` (4), `Label`, `Class`, `Effects` |

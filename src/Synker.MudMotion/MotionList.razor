@@ -1,0 +1,86 @@
+@namespace Synker.MudMotion
+@typeparam TItem
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Add and remove rows without a jump: a removed row fades out and its neighbours close up, for example an inbox, comments or tags.", "Rows added to or removed from Items", Section = "foundation")]
+
+@if (_rows.Count > 0)
+{
+    <div class="@Class" role="@(Label is null ? null : "list")" aria-label="@Label">
+        @foreach (var row in _rows)
+        {
+            <MotionPresence @key="row.Key" Visible="@(!row.Leaving)" AnimateOnFirstRender="row.Entering" Transition="Transition" Class="@RowClass"
+                            EnterDurationMs="EnterDurationMs" ExitDurationMs="ExitDurationMs" Effects="EffectsEnabled" OnExited="() => Remove(row)">
+                <div role="@(Label is null ? null : "listitem")">@ItemTemplate(row.Item)</div>
+            </MotionPresence>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Rows to show, in order. Removing one plays its exit, then takes it out of the DOM.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TItem> Items { get; set; } = [];
+
+    /// <summary>Stable, unique identity of a row. The row itself by default, so provide one when an edit replaces the item.</summary>
+    [Parameter] public Func<TItem, object>? ItemKey { get; set; }
+
+    /// <summary>Content of one row. Put the space between rows inside it, so that the space closes too.</summary>
+    [Parameter, EditorRequired] public RenderFragment<TItem> ItemTemplate { get; set; } = default!;
+
+    /// <summary>Accessible name. When set, the rows are announced as a list.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>How rows enter and leave.</summary>
+    [Parameter] public MotionPresenceTransition Transition { get; set; } = MotionPresenceTransition.Collapse;
+
+    /// <summary>Entrance length, clamped to 0–1000 milliseconds.</summary>
+    [Parameter] public int EnterDurationMs { get; set; } = 200;
+
+    /// <summary>Time a removed row stays in the DOM while it leaves, clamped to 0–1000 milliseconds.</summary>
+    [Parameter] public int ExitDurationMs { get; set; } = 160;
+
+    /// <summary>CSS classes of the list.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>CSS classes added to the wrapper of each row.</summary>
+    [Parameter] public string? RowClass { get; set; }
+
+    private List<Row> _rows = [];
+    private bool _filled;
+
+    protected override void OnParametersSet()
+    {
+        var known = _rows.ToDictionary(row => row.Key);
+        var rows = new List<Row>();
+        foreach (var item in Items)
+        {
+            var key = ItemKey?.Invoke(item) ?? item!;
+            // A row that comes back while it leaves keeps its wrapper, which reverses the exit.
+            if (known.Remove(key, out var row)) (row.Item, row.Leaving) = (item, false);
+            else row = new(key, item) { Entering = _filled };
+            rows.Add(row);
+        }
+
+        // Rows on their way out stay behind the neighbour they had.
+        for (var i = 0; i < _rows.Count; i++)
+        {
+            if (!known.ContainsKey(_rows[i].Key)) continue;
+            _rows[i].Leaving = true;
+            rows.Insert(i == 0 ? 0 : rows.IndexOf(_rows[i - 1]) + 1, _rows[i]);
+        }
+        _rows = rows;
+        _filled = true;
+    }
+
+    private void Remove(Row row)
+    {
+        if (row.Leaving) _rows.Remove(row);
+    }
+
+    private sealed class Row(object key, TItem item)
+    {
+        public object Key { get; } = key;
+        public TItem Item { get; set; } = item;
+        public bool Entering { get; init; }
+        public bool Leaving { get; set; }
+    }
+}

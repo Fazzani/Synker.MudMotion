@@ -34,6 +34,8 @@ internal static class SnippetRenderer
             typeof(StoreMenu),
             typeof(CourierStack),
             typeof(DeliveryTeam),
+            typeof(GuestList),
+            typeof(SidebarToggle),
         ])
         .Select(type => (type.Name, type))
         // Generic native controls use the value type of the examples.
