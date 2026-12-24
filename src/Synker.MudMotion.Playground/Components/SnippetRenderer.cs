@@ -36,6 +36,7 @@ internal static class SnippetRenderer
             typeof(DeliveryTeam),
             typeof(GuestList),
             typeof(SidebarToggle),
+            typeof(TableBooking),
         ])
         .Select(type => (type.Name, type))
         // Generic native controls use the value type of the examples.

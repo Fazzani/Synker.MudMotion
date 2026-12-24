@@ -1,0 +1,39 @@
+@namespace Synker.MudMotion.Playground
+
+<div class="table-booking">
+    <div class="table-booking-row">
+        <span>@T("With its label", "Avec son texte")</span>
+        <MorphButton Label="@Label" DoneLabel="@T("Booked", "Réservée")" ErrorLabel="@T("No table left", "Complet")" BusyLabel="@T("Booking", "Réservation en cours")"
+                     Icon="@Icons.Material.Outlined.Restaurant" Busy="_booking" Succeeded="_booked" OnClick="BookAsync" Effects="Effects" />
+    </div>
+    <div class="table-booking-row">
+        <span>@T("Icon only", "Icône seule")</span>
+        <MorphButton IconOnly="true" Variant="Variant.Outlined" Label="@T("Send the menu", "Envoyer la carte")" DoneLabel="@T("Menu sent", "Carte envoyée")" ErrorLabel="@T("Menu not sent", "Carte non envoyée")"
+                     Icon="@Icons.Material.Outlined.Send" Busy="_sending" Succeeded="_sent" OnClick="SendAsync" Effects="Effects" />
+    </div>
+    <MudSwitch T="bool" Label="@T("Simulate a failure", "Simuler un échec")" Color="Color.Primary" @bind-Value="_fails" />
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string Label { get; set; } = "";
+
+    private bool _booking, _sending, _fails;
+    private bool? _booked, _sent;
+
+    private async Task BookAsync()
+    {
+        var fails = _fails;
+        _booking = true;
+        await Task.Delay(1200);
+        (_booking, _booked) = (false, !fails);
+    }
+
+    private async Task SendAsync()
+    {
+        var fails = _fails;
+        _sending = true;
+        await Task.Delay(1200);
+        (_sending, _sent) = (false, !fails);
+    }
+}

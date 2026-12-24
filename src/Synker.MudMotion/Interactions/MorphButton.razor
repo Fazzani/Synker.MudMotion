@@ -1,0 +1,116 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IDisposable
+@attribute [MotionCatalog("Run any asynchronous action from one button that shrinks into a progress ring, then opens again on its result. IconOnly gives a compact icon button.", "Press, Busy and Succeeded changes", Section = "gestures")]
+
+<span class="@Classes" style="@Style" data-icon="@(Icon is null ? "off" : "on")">
+    @if (!IconOnly)
+    {
+        <span class="motion-morph-button-sizer" data-label="@Label" aria-hidden="true"></span>
+    }
+    <button type="@ButtonType.ToString().ToLowerInvariant()" title="@(IconOnly ? Label : null)" @attributes="UserAttributes" aria-label="@Name" class="motion-morph-button"
+            disabled="@Disabled" aria-disabled="@(Resting ? null : "true")" aria-busy="@(Busy ? "true" : null)" data-state="@State" data-effects="@(EffectsEnabled ? "on" : "off")"
+            @onclick="PressAsync" @onclick:preventDefault="@(!Resting)">
+        <span class="motion-morph-button-slot" aria-hidden="true">
+            @if (Icon is not null)
+            {
+                <MudIcon Class="motion-morph-button-icon" Icon="@Icon" ViewBox="@ViewBox" />
+            }
+            <svg class="motion-morph-button-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" /><circle cx="12" cy="12" r="9.5" pathLength="100" /></svg>
+            <svg class="motion-morph-button-result" viewBox="0 0 24 24">
+                <path class="motion-morph-button-done" pathLength="1" d="M5.5 12.5L10 17L18.5 8" />
+                <path class="motion-morph-button-error" pathLength="1" d="M7 7L17 17M17 7L7 17" />
+            </svg>
+        </span>
+        @if (!IconOnly)
+        {
+            <span class="motion-morph-button-label" data-for="idle" aria-hidden="true"><span>@Label</span></span>
+            <span class="motion-morph-button-label" data-for="done" aria-hidden="true"><span>@DoneLabel</span></span>
+            <span class="motion-morph-button-label" data-for="error" aria-hidden="true"><span>@ErrorLabel</span></span>
+        }
+    </button>
+    <span class="motion-morph-button-status" role="status">@(State switch { "busy" => BusyLabel, "done" => DoneLabel, "error" => ErrorLabel, _ => null })</span>
+</span>
+
+@code {
+    /// <summary>What the button does. Also its accessible name, and its tooltip with <see cref="IconOnly"/>.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>Announced to assistive technology while the action runs.</summary>
+    [Parameter] public string BusyLabel { get; set; } = T("In progress", "En cours");
+    /// <summary>Shown and announced after a success.</summary>
+    [Parameter] public string DoneLabel { get; set; } = T("Done", "Terminé");
+    /// <summary>Shown and announced after a failure.</summary>
+    [Parameter] public string ErrorLabel { get; set; } = T("Failed", "Échec");
+    /// <summary>Icon shown at rest.</summary>
+    [Parameter] public string? Icon { get; set; }
+    /// <summary>View box of <see cref="Icon"/>, for icon sets that do not use a 24 px grid.</summary>
+    [Parameter] public string ViewBox { get; set; } = "0 0 24 24";
+    /// <summary>Compact variant: a square icon button that keeps its size. Set <see cref="Icon"/> with it.</summary>
+    [Parameter] public bool IconOnly { get; set; }
+    /// <summary>Turns the button into a progress ring while your action runs. The focus stays on it and presses are ignored.</summary>
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>Result of the action: <c>true</c> draws a check, <c>false</c> a cross, <c>null</c> shows no result.</summary>
+    [Parameter] public bool? Succeeded { get; set; }
+    /// <summary>Time a result stays before the button returns to rest, clamped to 500–10000 milliseconds.</summary>
+    [Parameter] public int ResetAfterMs { get; set; } = 2000;
+    /// <summary>Raised when the button is pressed at rest.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Raised when the button returns to rest after a result.</summary>
+    [Parameter] public EventCallback OnReset { get; set; }
+    /// <summary>MudBlazor theme color of the button.</summary>
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary><c>Filled</c> has a colored surface. <c>Outlined</c> and <c>Text</c> keep it transparent.</summary>
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+    /// <summary>Height of the button: 32, 40 or 48 px, and at least 44 px for touch. The CSS variable <c>--morph-button-size</c> overrides it.</summary>
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>HTML button type, for example <c>Submit</c> inside a form.</summary>
+    [Parameter] public ButtonType ButtonType { get; set; } = ButtonType.Button;
+    /// <summary>Disables the button.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>CSS classes added to the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the root element.</summary>
+    [Parameter] public string? Style { get; set; }
+    /// <summary>Additional HTML attributes of the button.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
+
+    private CancellationTokenSource? _reset;
+    private bool? _result, _known;
+
+    private bool Resting => State == "idle";
+    private string State => Busy ? "busy" : _result switch { true => "done", false => "error", null => "idle" };
+    // The accessible name follows the words on screen. An aria-label of the host replaces the one at rest.
+    private string Name => IconOnly || State is "idle" or "busy" ? UserAttributes?.GetValueOrDefault("aria-label") as string ?? Label : State == "done" ? DoneLabel : ErrorLabel;
+    private string Classes => $"motion-morph-button-box motion-morph-button-{Variant.ToString().ToLowerInvariant()} motion-morph-button-{Size.ToString().ToLowerInvariant()} motion-morph-button-tone-{Color.ToString().ToLowerInvariant()} {Class}".TrimEnd();
+
+    protected override void OnParametersSet()
+    {
+        var known = _known;
+        _known = Busy ? null : Succeeded;
+        if (_known == known) return;
+        _reset?.Cancel();
+        _result = _known;
+        if (_result is null) return;
+        _reset = new();
+        _ = ResetAsync(_reset.Token);
+    }
+
+    private Task PressAsync(MouseEventArgs args) => Resting ? OnClick.InvokeAsync(args) : Task.CompletedTask;
+
+    private async Task ResetAsync(CancellationToken cancel)
+    {
+        try
+        {
+            await Task.Delay(Math.Clamp(ResetAfterMs, 500, 10_000), cancel);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        _result = null;
+        StateHasChanged();
+        await OnReset.InvokeAsync();
+    }
+
+    public void Dispose() => _reset?.Cancel();
+}

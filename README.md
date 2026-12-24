@@ -70,4 +70,15 @@ Keep a list steady while rows come and go, and confirm a copy in place:
 
 `MotionList` keeps a removed row in the DOM while it leaves, then drops it. Give each item a stable, unique `ItemKey` and put the space between rows inside `ItemTemplate`. `MotionCopyButton` copies `Text`, or calls `OnCopy` when the text must be loaded first: return `false` to show the error icon.
 
+Run any action from a button that shows its own progress and result:
+
+```razor
+<MorphButton Label="Save" DoneLabel="Saved" ErrorLabel="Not saved" Icon="@Icons.Material.Outlined.Save"
+             Busy="_saving" Succeeded="_saved" OnClick="SaveAsync" />
+<MorphButton IconOnly="true" Variant="Variant.Text" Label="Send" DoneLabel="Sent" Icon="@Icons.Material.Outlined.Send"
+             Busy="_sending" Succeeded="_sent" OnClick="SendAsync" />
+```
+
+`MorphButton` shrinks into a progress ring while `Busy` is true, then opens on the result given by `Succeeded` and returns to rest after `ResetAfterMs`. `IconOnly` keeps a square icon button of a constant size. Set `--morph-button-size` and `--morph-button-radius` to match your buttons.
+
 [Component catalog](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#component-catalog) · [Local development](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#local-development) · [llms.txt](https://mudblazor-transition.onrender.com/llms.txt) · [components.json](https://mudblazor-transition.onrender.com/components.json)

@@ -142,6 +142,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `SpinningCounter` | Reels expand to fit any nonnegative `int`. `MinDigits` pads with zeros (default 3, range 1–10). The optional button draws from 0 to 999. | `Value`, `InitialValue`, `MinDigits`, `ButtonText` |
 | `MorphIconButton` | The menu lines rotate into a cross | `Open`, `Color`, `Label` |
 | `MorphIcon` | One line icon turns into another inside a button you already have | `Active`, `Path`, `ActivePath`, `Frame`, `ViewBox`, `StrokeWidth`, `Class` |
+| `MorphButton` | One button shrinks into a progress ring, then opens on the result of its action. `IconOnly` gives a compact icon button | `Label`, `BusyLabel`, `DoneLabel`, `ErrorLabel`, `Icon`, `ViewBox`, `IconOnly`, `Busy`, `Succeeded`, `ResetAfterMs`, `OnClick`, `OnReset`, `Color`, `Variant`, `Size`, `ButtonType`, `Disabled`, `Class`, `Style` |
 | `LikeButton` | The heart fills and releases particles | `Liked`, `Variant`, `Color`, `ChildContent` |
 | `PhysicsDragDrop` | A tile moves between two zones and springs back on release | `ChildContent`, zone labels |
 | `TiltCard` | A 3D tilt and a highlight follow the pointer | `MaxTilt`, `ChildContent` |

@@ -484,6 +484,134 @@
       ]
     },
     {
+      "name": "MorphButton",
+      "section": "gestures",
+      "need": "Run any asynchronous action from one button that shrinks into a progress ring, then opens again on its result. IconOnly gives a compact icon button.",
+      "trigger": "Press, Busy and Succeeded changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "What the button does. Also its accessible name, and its tooltip with `IconOnly`.",
+          "required": true
+        },
+        {
+          "name": "BusyLabel",
+          "type": "string",
+          "description": "Announced to assistive technology while the action runs.",
+          "default": "In progress"
+        },
+        {
+          "name": "DoneLabel",
+          "type": "string",
+          "description": "Shown and announced after a success.",
+          "default": "Done"
+        },
+        {
+          "name": "ErrorLabel",
+          "type": "string",
+          "description": "Shown and announced after a failure.",
+          "default": "Failed"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "description": "Icon shown at rest."
+        },
+        {
+          "name": "ViewBox",
+          "type": "string",
+          "description": "View box of `Icon`, for icon sets that do not use a 24 px grid.",
+          "default": "0 0 24 24"
+        },
+        {
+          "name": "IconOnly",
+          "type": "bool",
+          "description": "Compact variant: a square icon button that keeps its size. Set `Icon` with it.",
+          "default": "false"
+        },
+        {
+          "name": "Busy",
+          "type": "bool",
+          "description": "Turns the button into a progress ring while your action runs. The focus stays on it and presses are ignored.",
+          "default": "false"
+        },
+        {
+          "name": "Succeeded",
+          "type": "bool?",
+          "description": "Result of the action: `true` draws a check, `false` a cross, `null` shows no result."
+        },
+        {
+          "name": "ResetAfterMs",
+          "type": "int",
+          "description": "Time a result stays before the button returns to rest, clamped to 500–10000 milliseconds.",
+          "default": "2000"
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
+          "description": "Raised when the button is pressed at rest."
+        },
+        {
+          "name": "OnReset",
+          "type": "EventCallback",
+          "description": "Raised when the button returns to rest after a result."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "`Filled` has a colored surface. `Outlined` and `Text` keep it transparent.",
+          "default": "Variant.Filled"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "Height of the button: 32, 40 or 48 px, and at least 44 px for touch. The CSS variable `--morph-button-size` overrides it.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "ButtonType",
+          "type": "ButtonType",
+          "description": "HTML button type, for example `Submit` inside a form.",
+          "default": "ButtonType.Button"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the button.",
+          "default": "false"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes of the button."
+        }
+      ]
+    },
+    {
       "name": "MorphIcon",
       "section": "gestures",
       "need": "Turn one line icon into another inside a button you already have, for example the toggle of a sidebar.",

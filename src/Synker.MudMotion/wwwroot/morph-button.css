@@ -1,0 +1,142 @@
+/* The root keeps the width of the label at rest, so that neighbours stay still while the button shrinks. */
+.motion-morph-button-box {
+    --size: max(var(--morph-button-size, 40px), var(--morph-button-touch, 0px));
+    --tone: var(--mud-palette-primary);
+    --on-tone: var(--mud-palette-primary-text);
+    --shrink: 200ms;
+    --open: 240ms;
+    --glide: cubic-bezier(.23, 1, .32, 1);
+    position: relative;
+    display: inline-grid;
+    justify-items: center;
+    flex: none;
+    max-width: 100%;
+    font: 600 .9375rem/1.5 var(--mud-typography-button-family, inherit);
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.motion-morph-button-small { --morph-button-size: 32px; }
+.motion-morph-button-large { --morph-button-size: 48px; }
+.motion-morph-button-tone-secondary { --tone: var(--mud-palette-secondary); --on-tone: var(--mud-palette-secondary-text); }
+.motion-morph-button-tone-tertiary { --tone: var(--mud-palette-tertiary); --on-tone: var(--mud-palette-tertiary-text); }
+.motion-morph-button-tone-info { --tone: var(--mud-palette-info); --on-tone: var(--mud-palette-info-text); }
+.motion-morph-button-tone-success { --tone: var(--mud-palette-success); --on-tone: var(--mud-palette-success-text); }
+.motion-morph-button-tone-warning { --tone: var(--mud-palette-warning); --on-tone: var(--mud-palette-warning-text); }
+.motion-morph-button-tone-error { --tone: var(--mud-palette-error); --on-tone: var(--mud-palette-error-text); }
+.motion-morph-button-box:is(.motion-morph-button-tone-default, .motion-morph-button-tone-inherit) { --tone: var(--mud-palette-text-primary); --on-tone: var(--mud-palette-surface); }
+
+.motion-morph-button-sizer { height: 0; overflow: hidden; visibility: hidden; padding-inline: calc(var(--size) - 4px) 16px; }
+.motion-morph-button-box[data-icon="off"] .motion-morph-button-sizer { padding-inline-start: 16px; }
+.motion-morph-button-sizer::before { content: attr(data-label); }
+
+.motion-morph-button {
+    display: inline-flex;
+    align-items: center;
+    height: var(--size);
+    min-width: var(--size);
+    padding: 0;
+    border: 0;
+    border-radius: min(var(--morph-button-radius, var(--mud-default-borderradius)), calc(var(--size) / 2));
+    outline-offset: 2px;
+    overflow: hidden;
+    color: var(--on-tone);
+    background: var(--tone);
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+    transition: border-radius var(--open) var(--glide), background-color var(--mt-duration-hover, 150ms), color var(--mt-duration-hover, 150ms),
+        box-shadow var(--mt-duration-hover, 150ms), scale var(--mt-duration-press, 100ms);
+}
+
+.motion-morph-button:focus-visible { outline: 2px solid var(--tone); }
+.motion-morph-button[data-state="idle"]:enabled:active { scale: .97; }
+.motion-morph-button:disabled { opacity: .45; cursor: not-allowed; }
+.motion-morph-button[aria-disabled] { cursor: default; }
+
+:is(.motion-morph-button-text, .motion-morph-button-outlined) > .motion-morph-button { color: var(--tone); background: transparent; }
+.motion-morph-button-outlined > .motion-morph-button { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, transparent); }
+
+@media (hover: hover) {
+    .motion-morph-button[data-state="idle"]:enabled:hover { background: color-mix(in srgb, var(--tone) 88%, var(--on-tone)); }
+    :is(.motion-morph-button-text, .motion-morph-button-outlined) > .motion-morph-button[data-state="idle"]:enabled:hover { background: color-mix(in srgb, var(--tone) 10%, transparent); }
+}
+
+/* The surface stays while it shrinks: one shape goes from button to disc and back. */
+.motion-morph-button[data-state="busy"] { border-radius: calc(var(--size) / 2); transition-duration: var(--shrink), var(--mt-duration-hover, 150ms), var(--mt-duration-hover, 150ms), var(--mt-duration-hover, 150ms), var(--mt-duration-press, 100ms); }
+:is(.motion-morph-button-text, .motion-morph-button-outlined) > .motion-morph-button[data-state="busy"] { background: color-mix(in srgb, var(--tone) 18%, transparent); }
+
+.motion-morph-button[data-state="error"] { --tone: var(--mud-palette-error); --on-tone: var(--mud-palette-error-text); }
+
+.motion-morph-button-slot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--size);
+    height: 100%;
+    transition: width var(--open) var(--glide);
+}
+
+/* One symbol at a time: the old one is gone before the next one shows. */
+.motion-morph-button-slot > * { grid-area: 1 / 1; transition: opacity 100ms 60ms, scale 160ms 60ms var(--glide); }
+.motion-morph-button-icon.mud-icon-root { width: 20px; height: 20px; }
+.motion-morph-button:not([data-state="idle"]) .motion-morph-button-icon { opacity: 0; scale: .9; transition: opacity 70ms, scale 70ms; }
+
+/* Without an icon at rest, the slot opens only for the ring and the result. */
+.motion-morph-button-box[data-icon="off"] .motion-morph-button[data-state="idle"] .motion-morph-button-slot { width: 0; }
+.motion-morph-button-box[data-icon="off"] [data-for="idle"] > span { padding-inline-start: 20px; }
+
+.motion-morph-button-ring { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
+.motion-morph-button:not([data-state="busy"]) .motion-morph-button-ring { opacity: 0; scale: .9; transition: opacity 70ms, scale 70ms; }
+.motion-morph-button-ring circle:first-child { opacity: .28; }
+.motion-morph-button-ring circle:last-child { stroke-dasharray: 36 100; transform-origin: center; }
+.motion-morph-button[data-state="busy"] .motion-morph-button-ring circle:last-child { animation: motion-morph-button-turn .8s linear infinite; }
+
+.motion-morph-button-result { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.motion-morph-button-result path { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; transition: opacity 70ms, stroke-dashoffset 0s 70ms; }
+.motion-morph-button[data-state="done"] .motion-morph-button-done,
+.motion-morph-button[data-state="error"] .motion-morph-button-error { opacity: 1; stroke-dashoffset: 0; transition: opacity 40ms 60ms, stroke-dashoffset 180ms 60ms var(--glide); }
+
+/* Each label owns a column that closes to nothing, so nothing is measured. The words leave before it closes and return once it is open: no letter is cut. */
+.motion-morph-button-label {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    transition: grid-template-columns var(--shrink) 60ms var(--glide), margin var(--shrink) 60ms var(--glide), opacity 60ms;
+}
+
+.motion-morph-button-label > span { min-width: 0; overflow: hidden; }
+/* The space is inside the clipped words, so that it closes with them. */
+.motion-morph-button-label > span::after { content: ""; display: inline-block; width: 16px; }
+.motion-morph-button[data-state="idle"] [data-for="idle"],
+.motion-morph-button[data-state="done"] [data-for="done"],
+.motion-morph-button[data-state="error"] [data-for="error"] {
+    grid-template-columns: 1fr;
+    margin-inline-start: -4px;
+    opacity: 1;
+    transition: grid-template-columns var(--open) var(--glide), margin var(--open) var(--glide), opacity 100ms 130ms;
+}
+
+.motion-morph-button-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (pointer: coarse) {
+    .motion-morph-button-box { --morph-button-touch: 44px; }
+}
+
+.motion-morph-button[data-effects="off"],
+.motion-morph-button[data-effects="off"] * { transition: none !important; }
+.motion-morph-button[data-effects="off"] .motion-morph-button-ring circle:last-child { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-morph-button, .motion-morph-button * { transition: none !important; }
+    .motion-morph-button[data-state="busy"] .motion-morph-button-ring circle:last-child { animation: motion-morph-button-breathe 1.6s ease-in-out infinite alternate; }
+}
+
+@keyframes motion-morph-button-turn { to { rotate: 1turn; } }
+@keyframes motion-morph-button-breathe { from { opacity: 1; } to { opacity: .45; } }

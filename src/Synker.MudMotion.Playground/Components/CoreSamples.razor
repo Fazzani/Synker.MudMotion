@@ -22,8 +22,14 @@
                     Description="@T("Copy the booking code. The icon turns into a check, then comes back.", "Copiez le code de réservation. L’icône devient une coche, puis revient.")" />
 <InteractionExample Title="@T("Sidebar toggle", "Bouton du panneau latéral")" Effects="Effects" Source="@Sidebar"
                     Description="@T("Fold the sidebar: its edge turns into an arrow that shows the way back.", "Repliez le panneau : son bord devient une flèche qui montre comment le rouvrir.")" />
+<InteractionExample Title="@T("Button that morphs", "Bouton qui se transforme")" Effects="Effects" Source="@Action"
+                    Description="@T("Book a table: the button shrinks into a progress ring, then opens on the result. The compact variant keeps only the icon.", "Réservez une table : le bouton se resserre en anneau d’attente, puis s’ouvre sur le résultat. La variante compacte ne garde que l’icône.")" />
 
 @code {
+    private static string Action => $"""
+        <TableBooking Label="{T("Book a table", "Réserver une table")}" Effects="@Effects" />
+        """;
+
     private static string Sidebar => $"""
         <SidebarToggle Label="{T("Sidebar", "Panneau latéral")}" Effects="@Effects" />
         """;

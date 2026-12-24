@@ -5,10 +5,10 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 40);
+    assert.equal(await allSamples.count(), 41);
     assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 7);
-    assert.equal(await samples.count(), 10);
+    assert.equal(await samples.count(), 11);
     assert.equal(await gallery.locator('.catalog-samples .interaction-sample').count(), 14);
     assert.equal(await gallery.locator('.effect-samples .interaction-sample').count(), 2);
 
@@ -41,7 +41,8 @@ async function checkSnippets(page, gallery) {
         ['Limit="4"', 'Limit="3"', '.motion-avatar-face:has-text("+3")'],
         ['Label="Invités"', 'Label="Participants"', '[role=list][aria-label="Participants"]'],
         ['Copier le code de réservation', 'Copier le numéro', '[aria-label="Copier le numéro"]'],
-        ['Panneau latéral', 'Explorateur', '[aria-label="Explorateur"]']
+        ['Panneau latéral', 'Explorateur', '[aria-label="Explorateur"]'],
+        ['Réserver une table', 'Réserver un vélo', '.motion-morph-button:has-text("Réserver un vélo")']
     ];
     for (const [index, [from, to, selector]] of changes.entries()) {
         const sample = samples.nth(index);
@@ -99,7 +100,7 @@ async function checkSnippets(page, gallery) {
     await like.getByRole('button', { name: 'J’aime', exact: true }).waitFor();
     assert.equal(await like.locator('.snippet-error').textContent(), '');
     assert.ok(await samples.nth(5).getByText('Sommet', { exact: true }).isVisible());
-    console.log('Quarante exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
+    console.log('Quarante et un exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
 }
 
 module.exports = async function checkInteractions(page) {
@@ -107,7 +108,7 @@ module.exports = async function checkInteractions(page) {
     const gallery = page.locator('main.interactions');
     await gallery.getByRole('heading', { name: 'Interactions', exact: true }).waitFor();
     const core = gallery.locator('.core-samples');
-    assert.equal(await core.locator('.interaction-sample h2').count(), 10);
+    assert.equal(await core.locator('.interaction-sample h2').count(), 11);
 
     const notify = gallery.getByRole('button', { name: 'Ajouter une notification' });
     assert.equal(await notify.locator('.notification-ring, .notification-arrive').count(), 0);

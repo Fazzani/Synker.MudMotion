@@ -280,3 +280,8 @@ body:has(.preview-shell)::after {
 
 .guest-list { width: min(100%, 320px); }
 .guest { display: flex; align-items: center; justify-content: space-between; padding-block: 2px; border-bottom: 1px solid var(--mud-palette-lines-default); }
+
+.table-booking { display: grid; width: min(100%, 340px); gap: 12px; }
+.table-booking-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; justify-items: start; min-height: 44px; gap: 12px; }
+.table-booking-row > span:first-child { color: var(--mud-palette-text-secondary); font-size: .875rem; }
+@media (max-width: 400px) { .table-booking-row { grid-template-columns: 1fr; gap: 6px; } }
