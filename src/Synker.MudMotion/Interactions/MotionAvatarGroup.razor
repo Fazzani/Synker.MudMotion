@@ -1,0 +1,42 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Identify people in a compact row of overlapping portraits.", "Hover, focus or tap a portrait", Section = "gestures")]
+
+@if (Items.Count > 0)
+{
+    <motion-avatar-group class="@($"motion-avatar-group {Class}".TrimEnd())" role="group" aria-label="@(Label ?? T("People", "Personnes"))" data-effects="@EffectsEnabled">
+        @foreach (var person in Items.Take(Shown))
+        {
+            <span @key="person.Key">
+                <button type="button" aria-label="@person.Name">
+                    <MudAvatar Size="Size.Small" Class="motion-avatar-face">
+                        @if (!string.IsNullOrWhiteSpace(person.ImageUrl) && !_failed.Contains(person.ImageUrl))
+                        {
+                            <img src="@person.ImageUrl" alt="" referrerpolicy="no-referrer" @onerror="() => _failed.Add(person.ImageUrl)" />
+                        }
+                        else
+                        {
+                            @Initials(person.Name)
+                        }
+                    </MudAvatar>
+                </button>
+                <span class="motion-avatar-name" popover="manual" hidden aria-hidden="true">@person.Name</span>
+            </span>
+        }
+        @if (Items.Count > Shown)
+        {
+            var count = Items.Count - Shown;
+            <span>
+                <button type="button" aria-label="@MoreLabel(count)" aria-expanded="false" aria-controls="@_moreId">
+                    <MudAvatar Size="Size.Small" Class="motion-avatar-face">+@count</MudAvatar>
+                </button>
+                <span id="@_moreId" class="motion-avatar-name" popover="manual" hidden role="list" tabindex="-1">
+                    @foreach (var other in Items.Skip(Shown))
+                    {
+                        <span role="listitem" @key="other.Key">@other.Name</span>
+                    }
+                </span>
+            </span>
+        }
+    </motion-avatar-group>
+}

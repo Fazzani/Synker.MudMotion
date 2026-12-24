@@ -1,0 +1,15 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionAvatarGroup Items="Team" Label="@Label" Limit="Limit" Effects="Effects" />
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public int Limit { get; set; } = 4;
+    [Parameter] public string? Label { get; set; }
+
+    private static readonly MotionAvatar[] Team =
+    [
+        new("ines", "Inès Morel"), new("noa", "Noa Petit", "noa.svg"), new("mila", "Mila Chen"),
+        new("sam", "Sam Roy"), new("lea", "Léa Barry"), new("alex", "Alex Gomez"),
+    ];
+}

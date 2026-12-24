@@ -562,6 +562,43 @@
       ]
     },
     {
+      "name": "MotionAvatarGroup",
+      "section": "gestures",
+      "need": "Identify people in a compact row of overlapping portraits.",
+      "trigger": "Hover, focus or tap a portrait",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<MotionAvatar>",
+          "description": "People in display order. Missing or unavailable photos fall back to initials.",
+          "required": true
+        },
+        {
+          "name": "Limit",
+          "type": "int",
+          "description": "Number of portraits before the remaining people are grouped under a count. At least one.",
+          "default": "4"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name for the group. Defaults to People in the current language."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the group."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionBarChart",
       "section": "charts",
       "need": "Compare values across categories.",

@@ -5,4 +5,5 @@ import './native-controls.js';
 import './mascot.js';
 import './reveal.js';
 import './chart-tip.js';
+import './avatar-group.js';
 import './range-controls.js';

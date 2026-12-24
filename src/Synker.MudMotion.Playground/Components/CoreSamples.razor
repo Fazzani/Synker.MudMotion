@@ -14,7 +14,14 @@
 <InteractionExample Title="@T("3D tilt", "Inclinaison 3D")" Effects="Effects" Source="@Tilt"
                     Description="@T("Move the pointer over the card or use the arrow keys while it has focus.", "Déplacez le pointeur sur la carte ou utilisez les flèches lorsqu’elle a le focus.")" />
 
+<InteractionExample Title="@T("Delivery team", "Équipe de livraison")" Effects="Effects" Source="@Avatars"
+                    Description="@T("Hover, focus or tap a portrait to see a name. The count reveals the rest of the team.", "Survolez un portrait, touchez-le ou utilisez Tab pour lire un nom. Le compteur révèle les autres membres.")" />
+
 @code {
+    private static string Avatars => $"""
+        <DeliveryTeam Label="{T("Delivery team", "Équipe de livraison")}" Limit="4" Effects="@Effects" />
+        """;
+
     [Parameter] public bool Effects { get; set; } = true;
 
     private static string Notification => $"""

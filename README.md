@@ -41,4 +41,21 @@ Add a switch to an interactive page to toggle the sliding tab indicator.
 }
 ```
 
+## Portraits
+
+```razor
+<MotionAvatarGroup Items="team" Label="Delivery team" Limit="2" />
+
+@code {
+    private readonly MotionAvatar[] team =
+    [
+        new("ines", "Inès Morel", "/portraits/ines.webp"),
+        new("noa", "Noa Petit"),
+        new("mila", "Mila Chen")
+    ];
+}
+```
+
+Hover, focus or tap a portrait to read a name. The counter shows the remaining names. Each `MotionAvatar` takes a stable, unique nonempty key, a name and an optional image URL. Initials replace missing images. `Limit` defaults to four. Use `Label` to name the group, `Class` to style it and `Effects="false"` to disable motion.
+
 [Component catalog](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#component-catalog) · [Local development](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md#local-development) · [llms.txt](https://mudblazor-transition.onrender.com/llms.txt) · [components.json](https://mudblazor-transition.onrender.com/components.json)

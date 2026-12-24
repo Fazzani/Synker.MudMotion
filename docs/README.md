@@ -162,6 +162,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `MotionPresence` | Content plays its exit before Blazor removes it, and reverses if it is shown again mid-exit | `@bind-Visible`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `OnExited` |
 | `MotionMorph` | A button grows into the panel it opens and folds back. Below 600 px, the panel is a sheet that a finger pulls down | `@bind-Open`, `Trigger`, `Label`, `TriggerLabel`, `AlignEnd`, `Shortcut` |
 | `MotionPart` | Content found in both the button and the panel of a `MotionMorph` travels from one to the other | `Name` |
+| `MotionAvatarGroup` | Hover, focus or tap a portrait to identify someone. The count reveals the remaining names. | `Items` (`IReadOnlyList<MotionAvatar>`), `Limit` (4), `Label`, `Class`, `Effects` |
 | `MotionStack<TItem>` | Overlapping items, then how many are left | `Items`, `ItemTemplate`, `Max`, `ItemKey`, `PartName` |
 | `MotionHighlight` | One highlight slides from row to row, with the pointer or the keyboard | `Rows` |
 | `MotionDrill<TValue>` | A list slides away for the details of one row, then comes back. The height follows | `Value`, `Depth`, `Title`, `OnBack`, `BackLabel`, `DurationMs` |

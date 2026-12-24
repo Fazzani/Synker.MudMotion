@@ -5,10 +5,10 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 36);
+    assert.equal(await allSamples.count(), 37);
     assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 7);
-    assert.equal(await samples.count(), 6);
+    assert.equal(await samples.count(), 7);
     assert.equal(await gallery.locator('.catalog-samples .interaction-sample').count(), 14);
     assert.equal(await gallery.locator('.effect-samples .interaction-sample').count(), 2);
 
@@ -37,7 +37,8 @@ async function checkSnippets(page, gallery) {
         ['Icône de fermeture', 'Fermer le menu', '[aria-label="Fermer le menu"]'],
         ['J’aime', 'Favori', 'button:has-text("Favori")'],
         ['Déposer ici', 'Arrivée', '[data-physics-target]:has-text("Arrivée")'],
-        ['Belvédère', 'Sommet', 'strong:has-text("Sommet")']
+        ['Belvédère', 'Sommet', 'strong:has-text("Sommet")'],
+        ['Limit="4"', 'Limit="3"', '.motion-avatar-face:has-text("+3")']
     ];
     for (const [index, [from, to, selector]] of changes.entries()) {
         const sample = samples.nth(index);
@@ -95,7 +96,7 @@ async function checkSnippets(page, gallery) {
     await like.getByRole('button', { name: 'J’aime', exact: true }).waitFor();
     assert.equal(await like.locator('.snippet-error').textContent(), '');
     assert.ok(await samples.nth(5).getByText('Sommet', { exact: true }).isVisible());
-    console.log('Trente-six exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
+    console.log('Trente-sept exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
 }
 
 module.exports = async function checkInteractions(page) {
@@ -103,7 +104,7 @@ module.exports = async function checkInteractions(page) {
     const gallery = page.locator('main.interactions');
     await gallery.getByRole('heading', { name: 'Interactions', exact: true }).waitFor();
     const core = gallery.locator('.core-samples');
-    assert.equal(await core.locator('.interaction-sample h2').count(), 6);
+    assert.equal(await core.locator('.interaction-sample h2').count(), 7);
 
     const notify = gallery.getByRole('button', { name: 'Ajouter une notification' });
     assert.equal(await notify.locator('.notification-ring, .notification-arrive').count(), 0);

@@ -323,6 +323,7 @@ async function checkReducedMotion(browser) {
     await require('./charts.cjs')(page, true);
     await require('./combobox.cjs')(page, true);
     await require('./morph.cjs')(page, true);
+    await require('./avatars.cjs')(page, true);
     await require('./magnetic-slider.cjs')(page, true);
     await page.getByRole('button', { name: 'Vérifier l’adresse', exact: true }).tap();
     await page.getByText('Adresse vérifiée', { exact: true }).waitFor();
@@ -357,6 +358,7 @@ async function checkReducedMotion(browser) {
         await require('./control-states.cjs')(page);
         await require('./combobox.cjs')(page);
         await require('./morph.cjs')(page);
+        await require('./avatars.cjs')(page);
         await require('./magnetic-slider.cjs')(page);
         await require('./native-motion.cjs')(page);
         await checkNativeTabs(page);
