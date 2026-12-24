@@ -41,6 +41,17 @@ module.exports = async function checkMorphButton(page, mobile = false) {
     await state(book, 'idle');
     await page.waitForFunction(wide => document.querySelector('.table-booking .motion-morph-button').offsetWidth === wide, wide);
 
+    // Without an icon, the space before the words closes too: the button is still a disc.
+    const root = book.locator('xpath=..');
+    await root.evaluate(el => el.dataset.icon = 'off');
+    await press(book);
+    await state(book, 'busy');
+    await page.waitForTimeout(500);
+    assert.deepEqual(await box(book), [height, height]);
+    await state(book, 'done');
+    await state(book, 'idle');
+    await root.evaluate(el => el.dataset.icon = 'on');
+
     // The compact variant never changes size, and a failure draws the cross.
     await sample.getByText('Simuler un échec', { exact: true }).click();
     await press(send);

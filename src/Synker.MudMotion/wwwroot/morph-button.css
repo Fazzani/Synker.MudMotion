@@ -84,7 +84,7 @@
 
 /* Without an icon at rest, the slot opens only for the ring and the result. */
 .motion-morph-button-box[data-icon="off"] .motion-morph-button[data-state="idle"] .motion-morph-button-slot { width: 0; }
-.motion-morph-button-box[data-icon="off"] [data-for="idle"] > span { padding-inline-start: 20px; }
+.motion-morph-button-box[data-icon="off"] [data-for="idle"] > span::before { content: ""; display: inline-block; width: 20px; }
 
 .motion-morph-button-ring { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
 .motion-morph-button:not([data-state="busy"]) .motion-morph-button-ring { opacity: 0; scale: .9; transition: opacity 70ms, scale 70ms; }
