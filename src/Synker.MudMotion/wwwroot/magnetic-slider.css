@@ -1,0 +1,101 @@
+/* MotionMagneticSlider: a native range input drives one position, shared by the fill and the thumb. */
+@property --mt-slider-at {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.motion-magnetic-slider {
+    --slider-size: var(--mt-slider-size, 2.25rem);
+    /* The spring goes past a stop, never past the ends of the track. */
+    --slider-at: clamp(0, var(--mt-slider-at), 1);
+    --slider-rest: calc((1 - var(--slider-at)) * (100% - var(--slider-size)));
+    display: grid;
+    gap: .375rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.motion-magnetic-slider-head { display: flex; justify-content: space-between; gap: .75rem; }
+.motion-magnetic-slider-value { font-weight: 600; }
+
+.motion-magnetic-slider-track {
+    position: relative;
+    height: var(--slider-size);
+    border-radius: 999px;
+    background: var(--mt-slider-track, color-mix(in srgb, var(--mud-palette-text-primary) 14%, transparent));
+}
+
+.motion-magnetic-slider input {
+    position: absolute;
+    z-index: 1;
+    /* At least 44 px to touch, whatever the height of the track. */
+    inset: 50% 0 auto;
+    width: 100%;
+    height: max(100%, 44px);
+    margin: 0;
+    translate: 0 -50%;
+    appearance: none;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+/* As wide as the drawn thumb, so that the pointer and the thumb stay together. */
+.motion-magnetic-slider input::-webkit-slider-thumb { appearance: none; width: var(--slider-size); height: var(--slider-size); }
+.motion-magnetic-slider input::-moz-range-thumb { width: var(--slider-size); height: var(--slider-size); border: 0; }
+
+.motion-magnetic-slider-stops {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: calc((var(--slider-size) - 4px) / 2);
+    border-radius: inherit;
+}
+
+.motion-magnetic-slider-stops > i { width: 4px; height: 4px; border-radius: 50%; background: var(--mud-palette-text-secondary); }
+.motion-magnetic-slider-fill > i { background: var(--mud-palette-surface); }
+
+.motion-magnetic-slider-fill {
+    background: var(--mt-slider-color, var(--mud-palette-primary));
+    clip-path: inset(0 var(--slider-rest) 0 0 round 999px);
+}
+
+/* The gradient covers the whole track: moving the thumb uncovers darker and darker shades. */
+.motion-magnetic-slider[data-darken="true"] .motion-magnetic-slider-fill {
+    background: linear-gradient(to right in oklab,
+        color-mix(in oklab, var(--mt-slider-color, var(--mud-palette-primary)) 45%, white),
+        var(--mt-slider-color, var(--mud-palette-primary)) 55%,
+        color-mix(in oklab, var(--mt-slider-color, var(--mud-palette-primary)) 25%, black));
+}
+
+.motion-magnetic-slider-thumb {
+    position: absolute;
+    top: 0;
+    right: var(--slider-rest);
+    width: var(--slider-size);
+    height: var(--slider-size);
+    border: 3px solid var(--mud-palette-text-primary);
+    border-radius: 50%;
+    background: var(--mud-palette-surface);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+}
+
+.motion-magnetic-slider[data-dragging] input { cursor: grabbing; }
+.motion-magnetic-slider[data-disabled="true"] { opacity: .5; }
+.motion-magnetic-slider[data-disabled="true"] input { cursor: default; }
+.motion-magnetic-slider-track:has(input:focus-visible) { outline: 2px solid var(--mt-slider-color, var(--mud-palette-primary)); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-magnetic-slider[data-effects="on"]:not([data-dragging]) { transition: --mt-slider-at 360ms var(--mt-ease-spring, cubic-bezier(.3, .04, .18, 1.2)); }
+    .motion-magnetic-slider[data-effects="on"] .motion-magnetic-slider-thumb { transition: scale var(--mt-duration-press, 100ms) var(--mt-ease-out, ease-out); }
+    .motion-magnetic-slider[data-effects="on"] input:enabled:active ~ .motion-magnetic-slider-thumb { scale: .9; }
+}
+
+@media (forced-colors: active) {
+    .motion-magnetic-slider-track { border: 1px solid CanvasText; }
+    .motion-magnetic-slider[data-darken] .motion-magnetic-slider-fill { background: Highlight; }
+    .motion-magnetic-slider-thumb { border-color: CanvasText; background: Canvas; }
+}

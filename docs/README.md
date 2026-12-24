@@ -150,6 +150,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | --- | --- | --- |
 | `ShimmerText` | A pausable shimmer moves across the letters | `DurationMs`, `AutoPlay`, `Repeat`, `PlayLabel`, `PauseLabel` |
 | `MotionSwitch` | The thumb bounces at the end of its travel | `@bind-Value`, `Label`, `Color`, `Disabled` |
+| `MotionMagneticSlider` | Each stop attracts the thumb, which springs to the nearest one on release. `Darken` shades the track towards the last stop | `Stops`, `@bind-Value`, `Label`, `Darken`, `Disabled`, `InputId` |
 | `MotionButton` · `Filled` | A wave of light crosses the button | `Size`, `Color`, `OnClick`, `ShowControls` |
 | `MotionButton` · `Outlined` | A beam travels around the outline | `Size`, `Color`, `Disabled`, `OnClick` |
 | `MotionButton` · `Text` | A highlight sweeps across the label | `Size`, `Color`, `OnClick`, `ChildContent` |
@@ -177,6 +178,12 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 ```
 
 With `OnClick`, your application controls `Count`. Increment `ArrivalVersion` only for incoming notifications. Omit it to ring on count increases. Without a click handler, the demo increments the count. `MotionTabs` supports any number of native panels. Two- and three-label examples still support `FirstTab`, `SecondTab`, `ThirdTab` and `@bind-ActiveIndex`.
+
+`MotionMagneticSlider` keeps a native range input: the arrow keys, **Home** and **End** move from stop to stop, and screen readers announce the name of the stop. `Value` is the position in `Stops`. `ValueChanged` runs once, on release. Set `--mt-slider-color`, `--mt-slider-track` and `--mt-slider-size` to fit your theme.
+
+```razor
+<MotionMagneticSlider Label="Spiciness" Stops="@(["Mild", "Medium", "Hot"])" @bind-Value="spiciness" Darken="true" />
+```
 
 `MotionCombobox` builds on `MudAutocomplete`. Opening the field shows every option, and typing keeps the options that contain the text, ignoring case and accents. The matching part is highlighted. Use the arrow keys, **Home** and **End** to move, **Enter** to pick and **Tab** to leave without picking. The first **Escape** closes the list and the second clears the field. A polite live region announces the number of results, `LoadingText` while `Loading` is set, or `EmptyText`.
 

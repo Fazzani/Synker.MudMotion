@@ -5,6 +5,8 @@
                     Description="@T("Start the shimmer across the letters. Pause and resume it from the same spot.", "Lancez le reflet sur les lettres. Mettez-le en pause et reprenez le mouvement au même endroit.")" />
 <InteractionExample Title="@T("Switch", "Interrupteur")" Effects="Effects" Source="@Switch"
                     Description="@T("Toggle the switch to see the thumb bounce at the end of its travel.", "Basculez l’interrupteur pour voir le curseur rebondir en fin de course.")" />
+<InteractionExample Anchor="magnetic" Title="@T("Magnetic slider", "Curseur magnétique")" Effects="Effects" Source="@Magnetic"
+                    Description="@T("Drag the thumb and release it between two stops: it springs to the nearest one. The track darkens towards the last stop.", "Faites glisser le curseur et relâchez-le entre deux crans : il rejoint le plus proche. La piste s’assombrit vers le dernier cran.")" />
 <InteractionExample Title="@T("Filled button", "Bouton plein")" Effects="Effects" Source="@FilledButton"
                     Description="@T("Each press sends a wave of light across the button and highlights its edge.", "Chaque activation déclenche une vague lumineuse et souligne le bord du bouton.")" />
 <InteractionExample Title="@T("Outlined button", "Bouton contour")" Effects="Effects" Source="@OutlinedButton"
@@ -40,6 +42,11 @@
 
     private const string Switch = """
         <MotionSwitch Label="Notifications" Value="true" Color="Color.Primary" Effects="@Effects" />
+        """;
+
+    private static string Magnetic => $"""
+        <MotionMagneticSlider Label="{T("Spiciness", "Piment")}" Value="1" Darken="true"
+                              Stops='@(["{T("Mild", "Doux")}", "{T("Medium", "Moyen")}", "{T("Hot", "Fort")}", "{T("Extreme", "Extrême")}"])' Effects="@Effects" />
         """;
 
     private static string FilledButton => $"""

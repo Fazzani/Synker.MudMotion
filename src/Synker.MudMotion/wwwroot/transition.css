@@ -20,6 +20,7 @@
 @import './morph.css';
 @import './drill.css';
 @import './highlight.css';
+@import './magnetic-slider.css';
 
 .mt-reveal {
     display: block;

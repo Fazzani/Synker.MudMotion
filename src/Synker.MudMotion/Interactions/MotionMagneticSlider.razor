@@ -1,0 +1,24 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@attribute [MotionCatalog("Pick one of a few ordered levels on a slider.", "The thumb is dragged and released, or another level is picked", Section = "controls")]
+
+<div id="@_id" class="@($"motion-magnetic-slider {Class}".TrimEnd())" style="--mt-slider-at: @Position" dir="ltr"
+     data-darken="@(Darken ? "true" : "false")" data-effects="@(EffectsEnabled ? "on" : "off")" data-disabled="@(Disabled ? "true" : "false")">
+    <div class="motion-magnetic-slider-head">
+        <label for="@InputName">@Label</label>
+        <span class="motion-magnetic-slider-value" aria-hidden="true">@Current</span>
+    </div>
+    <div class="motion-magnetic-slider-track">
+        <input id="@InputName" type="range" min="0" max="@Last" step="1" disabled="@(Disabled || Last == 0)" aria-valuetext="@Current"
+               @bind:get="_value" @bind:set="SetAsync" />
+        <span class="motion-magnetic-slider-stops" aria-hidden="true">@Dots</span>
+        <span class="motion-magnetic-slider-stops motion-magnetic-slider-fill" aria-hidden="true">@Dots</span>
+        <span class="motion-magnetic-slider-thumb" aria-hidden="true"></span>
+    </div>
+</div>
+
+@code {
+    private RenderFragment Dots => @<text>@for (var i = 0; i <= Last; i++) { <i></i> }</text>;
+}

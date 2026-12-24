@@ -1134,6 +1134,65 @@
       ]
     },
     {
+      "name": "MotionMagneticSlider",
+      "section": "controls",
+      "need": "Pick one of a few ordered levels on a slider.",
+      "trigger": "The thumb is dragged and released, or another level is picked",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible and accessible name of the slider.",
+          "default": "Level"
+        },
+        {
+          "name": "Stops",
+          "type": "string[]",
+          "description": "Names of the stops, from the lowest to the highest."
+        },
+        {
+          "name": "Value",
+          "type": "int",
+          "description": "Zero-based position of the selected stop.",
+          "default": "0"
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<int>",
+          "description": "Raised once the thumb is released on another stop, or on each key press. Supports `@bind-Value`."
+        },
+        {
+          "name": "Darken",
+          "type": "bool",
+          "description": "Darkens the filled part of the track towards the highest stop.",
+          "default": "false"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Prevents any change.",
+          "default": "false"
+        },
+        {
+          "name": "InputId",
+          "type": "string",
+          "description": "Id of the native input, to give it the focus or point a label at it."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the container."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionMascot",
       "section": "actions",
       "need": "Give operation feedback a small, expressive companion.",
