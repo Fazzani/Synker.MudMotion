@@ -2238,6 +2238,46 @@
       ]
     },
     {
+      "name": "MotionToaster",
+      "section": "feedback",
+      "need": "Stack notifications and morph an operation into its result.",
+      "trigger": "A notification arrives",
+      "parameters": [
+        {
+          "name": "Source",
+          "type": "MotionToasts",
+          "description": "Queue owned by the current UI scope. Use one host per queue.",
+          "required": true
+        },
+        {
+          "name": "CloseLabel",
+          "type": "string",
+          "description": "Accessible name for the dismiss button unless overridden by the notification."
+        },
+        {
+          "name": "MoreLabel",
+          "type": "string",
+          "description": "Accessible name for the button that reveals queued messages."
+        },
+        {
+          "name": "RunAction",
+          "type": "Func<Func<Task>, Task>",
+          "description": "Optional application handler for executing an action and reporting failures."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the notification host."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "NotificationBell",
       "section": "gestures",
       "need": "Show an unread count in an app bar and signal new notifications.",

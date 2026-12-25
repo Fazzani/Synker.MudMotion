@@ -1,0 +1,66 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Stack notifications and morph an operation into its result.", "A notification arrives", Section = "feedback")]
+
+<sn-toaster class="@Class" data-motion-effects="@(EffectsEnabled ? null : "off")">
+    @foreach (var entry in Source.Items.OrderByDescending(item => item.Toast.Urgent && item.Toast.Severity == Severity.Error))
+    {
+        var toast = entry.Toast;
+        var kind = toast.Loading ? "Loading" : toast.Severity.ToString();
+        var urgent = toast.Urgent && toast.Severity == Severity.Error;
+        var close = toast.Dismissible || toast.Duration is null;
+        <div @key="entry.Id" class="toast" data-id="@entry.Id" data-revision="@entry.Revision" data-count="@entry.Count"
+             data-severity="@kind" data-duration="@((long?)toast.Duration?.TotalMilliseconds)"
+             data-no-hover="@(!toast.PauseOnHover ? "" : null)" data-no-focus="@(!toast.PauseOnFocus ? "" : null)"
+             role="@(urgent ? "alert" : "status")" tabindex="@(!close && toast.RunAsync is null ? "0" : null)">
+            <div class="toast-body">
+                <span class="toast-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        @if (toast.Duration is not null)
+                        {
+                            <circle cx="12" cy="12" r="11" opacity=".15" />
+                            <circle class="toast-ring" cx="12" cy="12" r="11" pathLength="1" stroke-dasharray="1" transform="rotate(-90 12 12)" />
+                        }
+                        <g @key="kind" class="toast-symbol">
+                            @if (toast.Loading)
+                            {
+                                <path d="M12 2a10 10 0 0 1 10 10" />
+                            }
+                            else if (toast.Severity == Severity.Success)
+                            {
+                                <path pathLength="1" d="m5.5 12 4.5 4.5 8.5-9" />
+                            }
+                            else if (toast.Severity == Severity.Warning)
+                            {
+                                <path d="M11 5a1.15 1.15 0 0 1 2 0l6.5 12a1 1 0 0 1-1 1.5h-13a1 1 0 0 1-1-1.5zM12 9v4m0 2.7v.1" />
+                            }
+                            else if (toast.Severity == Severity.Error)
+                            {
+                                <circle cx="12" cy="12" r="@(toast.Duration is null ? "9.5" : "8")" pathLength="1" />
+                                <path pathLength="1" d="M12 7.5v5.5m0 3v.2" />
+                            }
+                            else
+                            {
+                                @if (toast.Duration is null) { <circle cx="12" cy="12" r="9.5" /> }
+                                <path d="M11.5 7h.1M11 11h1v6h1" />
+                            }
+                        </g>
+                    </svg>
+                </span>
+                <span class="toast-text">@toast.Text</span>
+                @if (entry.Count > 1) { <span class="toast-count">×@entry.Count</span> }
+                @if (toast.RunAsync is not null && !toast.Loading)
+                {
+                    <button class="toast-action" type="button" disabled="@entry.Running" @onclick="() => RunAsync(entry)">@toast.Action</button>
+                }
+                <button class="toast-close" type="button" hidden="@(!close)" aria-label="@(toast.CloseLabel ?? CloseLabel ?? T("Dismiss notification", "Fermer le message"))" @onclick="() => CloseAsync(entry)">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m3 3 10 10M13 3 3 13" /></svg>
+                </button>
+            </div>
+        </div>
+    }
+    @if (Source.Items.Count > 3)
+    {
+        <button type="button" class="toast-more" aria-label="@($"{MoreLabel ?? T("Show all notifications", "Afficher tous les messages")} (+{Source.Items.Count - 3})")">+@(Source.Items.Count - 3)</button>
+    }
+</sn-toaster>

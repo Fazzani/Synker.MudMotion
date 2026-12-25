@@ -15,7 +15,11 @@
 
 <MascotStateSample Effects="Effects" />
 
+<InteractionExample Anchor="notifications" Title="Notifications" Effects="Effects" Source="@Notifications"
+                    Description="@T("Save twice to group messages. Export a file to see the result replace the spinner.", "Enregistrez deux fois pour regrouper les messages. Exportez un fichier pour voir le résultat remplacer le cercle.")" />
+
 @code {
+    private const string Notifications = "<ToastExample Effects=\"@Effects\" />";
     [Parameter] public bool Effects { get; set; } = true;
 
     private static string Pro => $"""

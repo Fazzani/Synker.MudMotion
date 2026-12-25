@@ -41,6 +41,26 @@ Add a switch to an interactive page to toggle the sliding tab indicator.
 }
 ```
 
+## Notifications
+
+Place one `MotionToaster` in your interactive layout. Keep the app's generated `YourApp.styles.css` link for the scoped styles. The `transition.js` module loads `toaster.js` for you.
+
+```razor
+<MotionToaster Source="_messages" />
+<MudButton OnClick="Notify">Save</MudButton>
+
+@code {
+    private readonly MotionToasts _messages = new();
+    private void Notify() => _messages.Show(new("Saved") { Severity = Severity.Success });
+}
+```
+
+Share `Source` within one UI scope. `Show` returns an ID for `Update` and `Dismiss`. Use `DismissAll` to clear the queue. `TrackAsync(operation, loading, success, error)` updates one capsule and rethrows failures. Set `Loading` for manual progress and resolve it with `Update`.
+
+Success, information and warning messages last 3, 4 and 6 seconds. An `Action` with `RunAsync` gets 8 seconds. Errors without an action and loading messages stay visible. Override `Duration`, set `Persistent`, or disable `AutoHide`. `Dismissible`, `PauseOnHover` and `PauseOnFocus` control interaction. Expanding the stack pauses every countdown. Set `Urgent` on critical errors for priority and an alert announcement. Give repeated events a `DeduplicationKey` to show a count.
+
+Customize `CloseLabel`, `MoreLabel`, `Class` and `RunAction` on the host. A message can override `CloseLabel`, handle `OnCloseAsync` and set `DismissOnAction` to false. Use `Effects="false"` to disable movement. Adjust `--mt-toast-bottom` and `--mt-toast-z` for fixed toolbars and overlays.
+
 ## Portraits
 
 ```razor

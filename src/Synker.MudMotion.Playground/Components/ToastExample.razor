@@ -1,0 +1,29 @@
+@namespace Synker.MudMotion.Playground
+
+<MudStack Row="true" Wrap="Wrap.Wrap">
+    <MotionButton Effects="Effects" OnClick="Save">@T("Save", "Enregistrer")</MotionButton>
+    <MotionButton Effects="Effects" OnClick="ExportAsync">@T("Export", "Exporter")</MotionButton>
+    <MotionButton Effects="Effects" OnClick="Delete">@T("Delete", "Supprimer")</MotionButton>
+    <MotionButton Effects="Effects" OnClick="Offline">@T("Go offline", "Passer hors ligne")</MotionButton>
+    <MotionButton Effects="Effects" OnClick="Fail">@T("Simulate failure", "Simuler une erreur")</MotionButton>
+</MudStack>
+<MotionToaster Source="_toasts" Effects="Effects" CloseLabel="@T("Close", "Fermer")" MoreLabel="@T("Show more", "Afficher plus")" />
+
+@code {
+    [Parameter] public bool Effects { get; set; }
+    private readonly MotionToasts _toasts = new();
+
+    private void Save() => _toasts.Show(new MotionToast(T("Draft saved", "Brouillon enregistré")) { DeduplicationKey = "draft" });
+    private void Offline() => _toasts.Show(new MotionToast(T("Sync paused", "Synchronisation suspendue")) { Severity = Severity.Warning });
+    private void Fail() => _toasts.Show(new MotionToast(T("Upload failed", "Échec de l’envoi")) { Severity = Severity.Error, Urgent = true });
+    private void Delete() => _toasts.Show(new MotionToast(T("Draft deleted", "Brouillon supprimé"), T("Undo", "Annuler"), RestoreAsync));
+
+    private Task RestoreAsync()
+    {
+        _toasts.Show(new MotionToast(T("Draft restored", "Brouillon restauré")) { Severity = Severity.Success });
+        return Task.CompletedTask;
+    }
+
+    private Task ExportAsync() => _toasts.TrackAsync(() => Task.Delay(1500),
+        T("Exporting…", "Export en cours…"), T("Export ready", "Export prêt"), T("Export failed", "Échec de l’export"));
+}

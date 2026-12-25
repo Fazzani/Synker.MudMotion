@@ -33,6 +33,7 @@ internal static class SnippetRenderer
             typeof(RepositoryPicker),
             typeof(StoreMenu),
             typeof(CourierStack),
+            typeof(ToastExample),
             typeof(DeliveryTeam),
             typeof(GuestList),
             typeof(SidebarToggle),
