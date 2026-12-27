@@ -58,6 +58,11 @@ module.exports = async function checkLayouts(page, touch = false) {
         await prep.tap();
         await sketch.waitFor({ state: 'hidden' });
         await prep.tap();
+        // The reopened branch can still move the drop row as Blazor renders it.
+        await sketch.waitFor();
+        await sketch.tap({ trial: true });
+        await delivery.tap({ trial: true });
+        // The trial taps can scroll one row out of view. Center both before measuring the gesture.
         await tree.locator('.motion-tree').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
         const row = await delivery.locator('..').boundingBox();
         await touchDrag(page, sketch, row.x + row.width / 2, row.y + row.height / 2, {
