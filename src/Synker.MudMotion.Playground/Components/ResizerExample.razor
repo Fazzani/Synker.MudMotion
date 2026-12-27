@@ -1,0 +1,37 @@
+@namespace Synker.MudMotion.Playground
+
+<div class="resizer-example" style="@FormattableString.Invariant($"--panel-size: {(_collapsed ? 56 : _width)}px")">
+    <aside aria-label="@T("Navigation", "Navigation")">
+        <MudIcon Icon="@Icons.Material.Outlined.Folder" />
+        @if (!_collapsed)
+        {
+            <span>@T("Files", "Fichiers")</span>
+        }
+    </aside>
+    <MotionResizer Effects="Effects" @bind-Value="_width" @bind-Collapsed="_collapsed"
+                   CollapsedSize="56" CollapseThreshold="24" Min="88" Max="192" Default="136"
+                   Label="@T("Sidebar width", "Largeur du panneau")" />
+    <div class="resizer-example-content">
+        <output>@(_collapsed ? T("Collapsed", "Replié") : $"{_width:0} px")</output>
+        <MotionButton Variant="Variant.Text" Effects="Effects" OnClick="() => _collapsed = !_collapsed"
+                      aria-expanded="@(!_collapsed ? "true" : "false")">
+            @(_collapsed ? T("Expand", "Déplier") : T("Collapse", "Replier"))
+        </MotionButton>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public double Width { get; set; } = 136;
+
+    private bool _collapsed;
+    private double _width;
+    private double? _initialWidth;
+
+    protected override void OnParametersSet()
+    {
+        if (_initialWidth == Width) return;
+        _initialWidth = Width;
+        _width = double.IsFinite(Width) ? Math.Clamp(Width, 88, 192) : 136;
+    }
+}

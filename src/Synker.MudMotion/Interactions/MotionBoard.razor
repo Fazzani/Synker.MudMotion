@@ -1,0 +1,27 @@
+@namespace Synker.MudMotion
+@typeparam TItem
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Move cards between columns.", "Drag, long press or Alt + arrow keys", Section = "layouts")]
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="motion-board @Class" id="@_id" tabindex="0" role="group" aria-label="@(Label ?? string.Join(", ", Columns))" data-effects="@(EffectsEnabled ? "on" : "off")">
+    @for (var index = 0; index < Columns.Count; index++)
+    {
+        var column = index;
+        var items = ItemsOf(column);
+        <div class="motion-column" data-column="@column" role="region" aria-label="@Columns[column]">
+            <h2>@Columns[column] <span class="column-count">@(TotalOf?.Invoke(column) ?? items.Count)</span></h2>
+            @foreach (var item in items)
+            {
+                var movable = CanMove(item);
+                <div @key="KeyOf(item)" class="motion-card" role="group" aria-label="@LabelOf(item)" data-card="@KeyOf(item)"
+                     tabindex="@(movable ? 0 : -1)" aria-keyshortcuts="@(movable ? "Alt+ArrowLeft Alt+ArrowRight" : null)"
+                     draggable="@(movable ? "true" : "false")">
+                    @Card(item)
+                </div>
+            }
+            @ColumnFooter?.Invoke(column)
+        </div>
+    }
+</div>

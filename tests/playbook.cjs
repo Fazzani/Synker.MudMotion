@@ -351,6 +351,7 @@ async function checkReducedMotion(browser) {
     await require('./lists.cjs')(page, true);
     await require('./morph-button.cjs')(page, true);
     await require('./magnetic-slider.cjs')(page, true);
+    await require('./layouts.cjs')(page, true);
     await page.getByRole('button', { name: 'Vérifier l’adresse', exact: true }).tap();
     await page.getByText('Adresse vérifiée', { exact: true }).waitFor();
     assert.equal(await page.locator(effectBeam).evaluate(el => getComputedStyle(el).animationName), 'none');
@@ -388,6 +389,7 @@ async function checkReducedMotion(browser) {
         await require('./lists.cjs')(page);
         await require('./morph-button.cjs')(page);
         await require('./magnetic-slider.cjs')(page);
+        await require('./layouts.cjs')(page);
         await require('./native-motion.cjs')(page);
         await checkNativeTabs(page);
         await require('./surfaces.cjs')(browser);

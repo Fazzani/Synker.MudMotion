@@ -1,0 +1,66 @@
+.motion-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--mt-board-column-width, minmax(min(82%, 222px), 1fr));
+    grid-auto-rows: max-content;
+    gap: 12px;
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+}
+.motion-board.moving { scroll-snap-type: none; }
+.motion-column {
+    min-height: 180px;
+    max-height: 76dvh;
+    overflow-y: auto;
+    scroll-padding-top: 54px;
+    /* At rest, the square title stays inside the round corners. Scrolled, it covers the cards up to the edge. */
+    padding: 3px 7px 10px;
+    scroll-snap-align: start;
+    border-radius: 16px;
+    background: var(--mud-palette-background-gray);
+}
+.motion-column h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: inherit;
+    padding: 9px 6px 12px;
+    font: inherit;
+    font-weight: 600;
+}
+.column-count {
+    color: var(--mud-palette-text-secondary);
+    font-size: .875em;
+    font-variant-numeric: tabular-nums;
+}
+.motion-column.destination { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+.motion-card {
+    margin-bottom: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--mud-palette-surface);
+    overflow-wrap: anywhere;
+}
+.motion-card[draggable=true] { cursor: grab; -webkit-touch-callout: none; user-select: none; }
+.motion-card:focus-visible { outline: 3px solid var(--mud-palette-primary); }
+.motion-card.held { opacity: .35; pointer-events: none; }
+.motion-card.drag-preview {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 4;
+    margin: 0;
+    opacity: .85;
+    pointer-events: none;
+}
+@media (width < 600px) {
+    .motion-board { grid-auto-columns: var(--mt-board-column-width, 84%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    [data-effects=on] .motion-card { transition: opacity var(--mt-duration-hover); }
+    @starting-style { [data-effects=on] .motion-card { opacity: 0; } }
+}

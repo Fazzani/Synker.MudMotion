@@ -1,0 +1,7 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Expand a compact surface to reveal replacement content.", "The content key changes", Section = "layouts")]
+
+<div class="motion-swap @Class" data-effects="@(EffectsEnabled ? "on" : "off")" @key="ContentKey">
+    <div>@ChildContent</div>
+</div>

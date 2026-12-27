@@ -1,0 +1,34 @@
+@namespace Synker.MudMotion
+@typeparam TItem
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Show nested items whose branches open and close, and move an item by dragging it.", "Drag or Alt + arrow keys", Section = "layouts")]
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div id="@_id" class="@($"motion-tree {Class}".TrimEnd())" data-effects="@(EffectsEnabled ? "on" : "off")">
+    <ul aria-label="@Label">
+        @Branch(Items, node => @<li @key="node.Id" data-node="@node.Id">
+            <div class="motion-tree-row" style="--depth: @Math.Min(node.Depth, 5)">
+                @if (node.Children is not null)
+                {
+                    <button type="button" class="motion-tree-toggle" aria-label="@ToggleLabel(node.Item)"
+                            aria-expanded="@(node.Expanded ? "true" : "false")" @onclick="() => OnToggle.InvokeAsync(node.Item)"></button>
+                }
+                else
+                {
+                    <span class="motion-tree-slot"></span>
+                }
+                <div class="motion-tree-content">@Row(node.Item)</div>
+            </div>
+            @if (node.Children is not null)
+            {
+                <MotionPresence Visible="node.Expanded" Effects="EffectsEnabled" Transition="MotionPresenceTransition.Collapse">
+                    <ul aria-label="@ToggleLabel(node.Item)" inert="@(!node.Expanded)">@node.Children</ul>
+                </MotionPresence>
+            }
+        </li>)
+    </ul>
+    <span class="motion-tree-status" aria-live="polite" aria-atomic="true"></span>
+    <span class="motion-tree-line" hidden></span>
+</div>

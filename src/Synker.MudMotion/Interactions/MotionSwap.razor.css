@@ -1,0 +1,15 @@
+.motion-swap {
+    display: grid;
+    grid-template-rows: 1fr;
+    min-width: 0;
+    flex: 1;
+}
+
+.motion-swap > div { min-height: 0; overflow: clip; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-swap[data-effects=on] { transition: grid-template-rows var(--mt-duration-layout, 320ms) var(--mt-ease-out), opacity var(--mt-duration-enter, 180ms); }
+    @starting-style {
+        .motion-swap[data-effects=on] { grid-template-rows: 0fr; opacity: 0; }
+    }
+}

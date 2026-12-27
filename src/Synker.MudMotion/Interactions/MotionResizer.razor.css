@@ -1,0 +1,47 @@
+.mt-resizer {
+    position: relative;
+    align-self: stretch;
+    flex: none;
+    inline-size: 16px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.mt-resizer::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 1px);
+    border-inline-start: 2px solid var(--mud-palette-text-secondary);
+    opacity: 0;
+}
+
+.mt-resizer:is(:hover, :focus, [data-dragging])::before {
+    opacity: 1;
+}
+
+.mt-resizer:focus-visible {
+    outline: 3px solid var(--mud-palette-primary);
+    outline-offset: -3px;
+}
+
+@media (pointer: coarse) {
+    .mt-resizer { inline-size: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mt-resizer[data-effects="on"]::before {
+        transition: opacity var(--mt-duration-hover) var(--mt-ease-out);
+    }
+}
+
+@media (forced-colors: active) {
+    .mt-resizer::before {
+        border-color: CanvasText;
+        opacity: 1;
+    }
+
+    .mt-resizer:focus-visible { outline-color: Highlight; }
+}

@@ -285,3 +285,50 @@ body:has(.preview-shell)::after {
 .table-booking-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; justify-items: start; min-height: 44px; gap: 12px; }
 .table-booking-row > span:first-child { color: var(--mud-palette-text-secondary); font-size: .875rem; }
 @media (max-width: 400px) { .table-booking-row { grid-template-columns: 1fr; gap: 6px; } }
+
+.resizer-example {
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 8rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+}
+.resizer-example aside {
+    display: flex;
+    flex: 0 0 var(--panel-size);
+    align-items: flex-start;
+    gap: .45rem;
+    min-inline-size: 0;
+    padding: .65rem;
+    border-inline-end: 1px solid var(--mud-palette-divider);
+    overflow: hidden;
+}
+.resizer-example aside span { overflow-wrap: anywhere; }
+.resizer-example-content {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    min-inline-size: 0;
+    padding: .35rem;
+}
+.resizer-example output { font-variant-numeric: tabular-nums; }
+.resizer-example .mud-button { min-width: 0; padding-inline: .35rem; }
+.board-example { --mt-board-column-width: minmax(0, 1fr); }
+#layout-tree .interaction-stage { place-items: stretch; }
+.board-example-card { display: grid; align-content: center; min-block-size: 32px; }
+.tree-example-entry {
+    display: flex;
+    align-items: center;
+    min-block-size: 34px;
+    color: var(--mud-palette-text-primary);
+    padding-inline: .4rem;
+    text-decoration: none;
+}
+.tree-example-entry[aria-current=true] { color: var(--mud-palette-primary); font-weight: 600; }
+.swap-example :is(p, dl) { margin: .55rem 0 0; }
+.swap-example dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; }
+@media (pointer: coarse) {
+    .board-example-card, .tree-example-entry { min-block-size: 44px; }
+}

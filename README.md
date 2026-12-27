@@ -61,6 +61,15 @@ Success, information and warning messages last 3, 4 and 6 seconds. An `Action` w
 
 Customize `CloseLabel`, `MoreLabel`, `Class` and `RunAction` on the host. A message can override `CloseLabel`, handle `OnCloseAsync` and set `DismissOnAction` to false. Use `Effects="false"` to disable movement. Adjust `--mt-toast-bottom` and `--mt-toast-z` for fixed toolbars and overlays.
 
+## Panels and organization
+
+Try the four editable examples in [Interactions](https://mudblazor-transition.onrender.com/interactions#layouts).
+
+- `MotionResizer` is a vertical separator for a panel at the inline start. Bind its `Value` and set the parent's `--panel-size` from the same width, or set `Variable` to use another custom property. `Min`, `Max` and `Default` define the range and reset width. `Collapsed`, `CollapsedSize` and `CollapsedChanged` enable folding. Drag or use the arrow keys to resize. Home and End reach the limits. Enter or double-click resets the width.
+- `MotionBoard<TItem>` renders the given `Columns` with cards from `ItemsOf`. Supply stable `KeyOf` values, accessible `LabelOf` names, a `Card` template and `CanMove` rules. Update the lists in `OnMove`. Use `TotalOf` and `ColumnFooter` for partially loaded columns, or `--mt-board-column-width` to control column sizing. Cards move between columns by drag, long press or Alt + Left/Right.
+- `MotionTree<TItem>` renders `Items` and `ChildrenOf` with your `Row` template and stable `KeyOf` values. Include a focusable link or button in each row for keyboard moves and supply `ToggleLabel` for each branch. The host updates expansion in `OnToggle` and reorders items in `OnMove`. The move contains the new `Parent` and the sibling to insert `Before`, with `null` meaning the root or the end of the branch respectively. Alt + Up/Down reorders and Alt + Left/Right changes level. Touch users can press and hold, then drag. `MovedText` provides the keyboard announcement.
+- `MotionSwap` reveals new `ChildContent` when `ContentKey` changes. Keep the trigger outside the swap to retain focus, and keep the key stable while users edit the current content.
+
 ## Portraits
 
 ```razor

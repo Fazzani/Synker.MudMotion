@@ -21,6 +21,7 @@ internal static partial class ComponentCatalog
         ["gestures"] = "#gestes",
         ["charts"] = "#charts",
         ["controls"] = "#controles",
+        ["layouts"] = "#layouts",
         ["surfaces"] = "#surfaces",
     };
 

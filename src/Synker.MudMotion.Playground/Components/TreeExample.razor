@@ -1,0 +1,53 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionTree TItem="SampleNode" Effects="Effects" Label="@T("Project folders", "Dossiers du projet")"
+            Items="_roots" ChildrenOf="node => node.Children" KeyOf="node => node.Key" IsExpanded="node => node.Expanded"
+            ToggleLabel="Title" OnToggle="Toggle" OnMove="Move"
+            MovedText="Moved">
+    <Row Context="node">
+        <a class="tree-example-entry" href="#layout-tree" @onclick="() => _selected = node" @onclick:preventDefault
+           aria-current="@(node == _selected ? "true" : null)">@Title(node)</a>
+    </Row>
+</MotionTree>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private sealed class SampleNode(string key, string english, string french, params SampleNode[] children)
+    {
+        public string Key { get; } = key;
+        public string English { get; } = english;
+        public string French { get; } = french;
+        public List<SampleNode> Children { get; } = [.. children];
+        public bool Expanded { get; set; } = children.Length > 0;
+    }
+
+    private readonly List<SampleNode> _roots = [
+        new("prep", "Preparation", "Préparation", new SampleNode("brief", "Brief", "Cadrage"), new SampleNode("sketch", "Sketch", "Croquis")),
+        new("delivery", "Delivery", "Livraison", new SampleNode("review", "Review", "Relecture"))
+    ];
+    private SampleNode? _selected;
+
+    private static string Title(SampleNode node) => T(node.English, node.French);
+    private static string Moved(SampleNode node) => T($"Moved {Title(node)}", $"{Title(node)} déplacé");
+    private static void Toggle(SampleNode node) => node.Expanded = !node.Expanded;
+
+    private void Move(MotionTreeMove<SampleNode> move)
+    {
+        var source = ContainerOf(_roots, move.Item);
+        var target = move.Parent?.Children ?? _roots;
+        if (source is null) return;
+        source.Remove(move.Item);
+        var index = move.Before is null ? -1 : target.IndexOf(move.Before);
+        target.Insert(index < 0 ? target.Count : index, move.Item);
+    }
+
+    private static List<SampleNode>? ContainerOf(List<SampleNode> nodes, SampleNode target)
+    {
+        if (nodes.Contains(target)) return nodes;
+        foreach (var node in nodes)
+            if (ContainerOf(node.Children, target) is { } siblings)
+                return siblings;
+        return null;
+    }
+}

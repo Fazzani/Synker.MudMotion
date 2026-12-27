@@ -1,0 +1,122 @@
+.motion-tree {
+    position: relative;
+}
+
+.motion-tree ul, .motion-tree li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.motion-tree-row {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding-inline-start: calc(var(--depth) * 16px);
+    height: 34px;
+    border-radius: var(--mud-default-borderradius, 10px);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.motion-tree-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.motion-tree-toggle, .motion-tree-slot {
+    flex: 0 0 24px;
+    height: 100%;
+}
+
+.motion-tree-toggle {
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--mud-palette-text-secondary);
+    cursor: pointer;
+    border-radius: inherit;
+}
+
+.motion-tree-toggle::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+}
+
+.motion-tree-toggle[aria-expanded=true]::before {
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-tree[data-effects=on] .motion-tree-toggle::before {
+        transition: transform var(--mt-duration-tree, 200ms) var(--mt-ease-out, ease-out);
+    }
+}
+
+@media (pointer: coarse) {
+    .motion-tree-row {
+        height: 44px;
+    }
+
+    .motion-tree-toggle, .motion-tree-slot {
+        flex-basis: 44px;
+    }
+}
+
+.motion-tree-row ::deep :is(a, button):focus-visible {
+    outline: 3px solid var(--mud-palette-primary);
+    outline-offset: -3px;
+}
+
+.motion-tree-toggle:hover, .motion-tree-row.inside {
+    background: color-mix(in srgb, var(--mud-palette-primary) 14%, transparent);
+}
+
+.motion-tree-row.dragging {
+    opacity: .35;
+}
+
+.motion-tree-row.copy {
+    position: fixed;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    z-index: var(--mud-zindex-popover, 1200);
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    box-shadow: var(--mud-elevation-4);
+    cursor: grabbing;
+}
+
+.motion-tree-line {
+    position: absolute;
+    inset-inline-end: 0;
+    height: 2px;
+    margin-top: -1px;
+    pointer-events: none;
+    background: var(--mud-palette-primary);
+}
+
+.motion-tree-line::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: inherit;
+}
+
+.motion-tree-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}

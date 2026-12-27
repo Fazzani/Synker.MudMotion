@@ -1,0 +1,24 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionButton Variant="Variant.Outlined" Effects="Effects" OnClick="() => _details = !_details"
+              aria-expanded="@(_details ? "true" : "false")">
+    @(_details ? T("Show summary", "Afficher le résumé") : T("Show details", "Afficher les détails"))
+</MotionButton>
+<MotionSwap Effects="Effects" ContentKey="_details" Class="swap-example">
+    @if (_details)
+    {
+        <dl>
+            <dt>@T("Date", "Date")</dt><dd>@T("Thursday", "Jeudi")</dd>
+            <dt>@T("Place", "Lieu")</dt><dd>@T("Central station", "Gare centrale")</dd>
+        </dl>
+    }
+    else
+    {
+        <p>@T("Trip planned for Thursday.", "Trajet prévu jeudi.")</p>
+    }
+</MotionSwap>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    private bool _details;
+}

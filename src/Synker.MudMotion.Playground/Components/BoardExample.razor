@@ -1,0 +1,30 @@
+@namespace Synker.MudMotion.Playground
+
+<MotionBoard TItem="SampleCard" Effects="Effects" Class="board-example" Label="@T("Delivery board", "Tableau de livraison")"
+             Columns="Columns" ItemsOf="column => _lanes[column]" KeyOf="card => card.Key" LabelOf="Title"
+             CanMove="_ => true" OnMove="Move">
+    <Card Context="card">
+        <span class="board-example-card">@Title(card)</span>
+    </Card>
+</MotionBoard>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private sealed record SampleCard(string Key, string English, string French);
+    private static string[] Columns => [T("To do", "À faire"), T("Done", "Terminé")];
+    private readonly List<SampleCard>[] _lanes = [
+        [new("signs", "Check the signs", "Vérifier la signalétique"), new("route", "Plan the route", "Prévoir le trajet")],
+        [new("date", "Confirm the date", "Confirmer la date")]
+    ];
+
+    private static string Title(SampleCard card) => T(card.English, card.French);
+
+    private void Move((SampleCard Item, int Column) move)
+    {
+        foreach (var lane in _lanes)
+            if (lane.Remove(move.Item))
+                break;
+        _lanes[move.Column].Add(move.Item);
+    }
+}

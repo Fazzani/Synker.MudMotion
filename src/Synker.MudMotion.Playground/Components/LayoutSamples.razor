@@ -1,0 +1,23 @@
+@namespace Synker.MudMotion.Playground
+
+<InteractionExample Anchor="layout-resizer" Title="@T("Resizable sidebar", "Panneau redimensionnable")" Effects="Effects"
+                    Source="@ResizerSource"
+                    Description="@T("Drag the divider or use the arrow keys. Press Enter to restore the starting width.", "Faites glisser le séparateur ou utilisez les flèches. Entrée rétablit la largeur de départ.")" />
+<InteractionExample Anchor="layout-board" Title="@T("Task board", "Tableau de tâches")" Effects="Effects"
+                    Source="@BoardSource"
+                    Description="@T("Move a card with Alt + arrow keys. On touch, press and hold before dragging it.", "Déplacez une carte avec Alt et les flèches. Au toucher, maintenez la carte avant de la déplacer.")" />
+<InteractionExample Anchor="layout-tree" Title="@T("Reorderable tree", "Arbre réorganisable")" Effects="Effects"
+                    Source="@TreeSource"
+                    Description="@T("Open a folder and move an item with Alt + arrow keys or a long press and drag.", "Ouvrez un dossier, puis déplacez un élément avec Alt et les flèches ou par appui long.")" />
+<InteractionExample Anchor="layout-swap" Title="@T("Replacing panel content", "Changement de contenu")" Effects="Effects"
+                    Source="@SwapSource"
+                    Description="@T("Switch between the summary and the details. Focus stays on the switch.", "Basculez entre le résumé et les détails. Le bouton conserve le focus.")" />
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private const string ResizerSource = """<ResizerExample Effects="@Effects" Width="136" />""";
+    private const string BoardSource = """<BoardExample Effects="@Effects" />""";
+    private const string TreeSource = """<TreeExample Effects="@Effects" />""";
+    private const string SwapSource = """<SwapExample Effects="@Effects" />""";
+}

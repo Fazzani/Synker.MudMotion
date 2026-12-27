@@ -5,7 +5,8 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 42);
+    assert.equal(await allSamples.count(), 46);
+    assert.equal(await gallery.locator('.layout-samples .interaction-sample').count(), 4);
     assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 8);
     assert.equal(await samples.count(), 11);
@@ -13,7 +14,7 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.effect-samples .interaction-sample').count(), 2);
 
     for (const sample of await allSamples.all()) {
-        const title = await sample.locator('h2').textContent();
+        const title = await sample.locator(':scope > h2').textContent();
         const panel = sample.locator('.snippet-panel');
         const input = panel.getByRole('textbox', { name: `Code de ${title}`, exact: true });
         await sample.locator('.interaction-stage').waitFor();
@@ -100,7 +101,7 @@ async function checkSnippets(page, gallery) {
     await like.getByRole('button', { name: 'J’aime', exact: true }).waitFor();
     assert.equal(await like.locator('.snippet-error').textContent(), '');
     assert.ok(await samples.nth(5).getByText('Sommet', { exact: true }).isVisible());
-    console.log('Quarante-deux exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
+    console.log('Exemples éditables : texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
 }
 
 module.exports = async function checkInteractions(page) {

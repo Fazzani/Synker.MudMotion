@@ -1,0 +1,13 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Resize a side panel along its inner edge.", "Drag, arrow keys or double-click", Section = "layouts")]
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div @ref="_handle" class="mt-resizer @Class" role="separator" tabindex="0"
+     aria-orientation="vertical" aria-label="@Label"
+     aria-valuenow="@Pixels(Current)" aria-valuemin="@Pixels(Collapsed ? CollapsedSize : Min)" aria-valuemax="@Pixels(Max)"
+     data-collapsed="@(Collapsed ? "true" : "false")" data-threshold="@(CollapsedChanged.HasDelegate ? Number(CollapseThreshold) : null)" data-shortcut="@Shortcut"
+     data-variable="@Variable" data-value="@Number(Current)" data-min="@Number(Min)" data-max="@Number(Max)"
+     data-effects="@(EffectsEnabled ? "on" : "off")"
+     @onkeydown="KeyDownAsync" @ondblclick="ResetAsync"></div>

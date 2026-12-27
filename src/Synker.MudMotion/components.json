@@ -818,6 +818,82 @@
       ]
     },
     {
+      "name": "MotionBoard",
+      "section": "layouts",
+      "need": "Move cards between columns.",
+      "trigger": "Drag, long press or Alt + arrow keys",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the board."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the board. The column headings are used when omitted."
+        },
+        {
+          "name": "Columns",
+          "type": "IReadOnlyList<string>",
+          "description": "Column headings in display order.",
+          "required": true
+        },
+        {
+          "name": "ItemsOf",
+          "type": "Func<int, IReadOnlyList<TItem>>",
+          "description": "Cards in a column, in display order.",
+          "required": true
+        },
+        {
+          "name": "TotalOf",
+          "type": "Func<int, int>",
+          "description": "Total count for a column that shows only some of its cards."
+        },
+        {
+          "name": "KeyOf",
+          "type": "Func<TItem, string>",
+          "description": "Unique key retained when the card moves.",
+          "required": true
+        },
+        {
+          "name": "LabelOf",
+          "type": "Func<TItem, string>",
+          "description": "Accessible card name.",
+          "required": true
+        },
+        {
+          "name": "CanMove",
+          "type": "Func<TItem, bool>",
+          "description": "Whether the user can move the card.",
+          "required": true
+        },
+        {
+          "name": "Card",
+          "type": "RenderFragment<TItem>",
+          "description": "Contents of each card.",
+          "required": true
+        },
+        {
+          "name": "ColumnFooter",
+          "type": "RenderFragment<int>",
+          "description": "Optional content after the cards of a column."
+        },
+        {
+          "name": "OnMove",
+          "type": "EventCallback<ValueTuple<TItem, int>>",
+          "description": "Raised with the card and destination column index."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionButton",
       "section": "controls",
       "need": "Show press feedback and the pending, success or failure state of an action on a standard MudBlazor button.",
@@ -1987,6 +2063,95 @@
       ]
     },
     {
+      "name": "MotionResizer",
+      "section": "layouts",
+      "need": "Resize a side panel along its inner edge.",
+      "trigger": "Drag, arrow keys or double-click",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "double",
+          "description": "Current panel width in pixels.",
+          "default": "0"
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<double>",
+          "description": "Raised once when a drag ends or a keyboard command or double-click sets the width."
+        },
+        {
+          "name": "Collapsed",
+          "type": "bool",
+          "description": "Whether the panel shows its compact content.",
+          "default": "false"
+        },
+        {
+          "name": "CollapsedChanged",
+          "type": "EventCallback<bool>",
+          "description": "Enables collapse by dragging past the minimum and expansion by dragging out."
+        },
+        {
+          "name": "CollapsedSize",
+          "type": "double",
+          "description": "Width of the compact content in pixels.",
+          "default": "0"
+        },
+        {
+          "name": "CollapseThreshold",
+          "type": "double",
+          "description": "Distance to drag past the minimum before collapsing, in pixels.",
+          "default": "60"
+        },
+        {
+          "name": "Shortcut",
+          "type": "string",
+          "description": "Optional key paired with Control or Meta while the separator is visible."
+        },
+        {
+          "name": "Min",
+          "type": "double",
+          "description": "Smallest panel width in pixels.",
+          "default": "160"
+        },
+        {
+          "name": "Max",
+          "type": "double",
+          "description": "Largest panel width in pixels.",
+          "default": "420"
+        },
+        {
+          "name": "Default",
+          "type": "double",
+          "description": "Width in pixels restored by Enter or a double-click.",
+          "default": "200"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the separator.",
+          "required": true
+        },
+        {
+          "name": "Variable",
+          "type": "string",
+          "description": "CSS custom property on the parent element that controls the panel width.",
+          "default": "--panel-size"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the separator."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionReveal",
       "section": "charts",
       "need": "Draw attention to content as it enters the viewport.",
@@ -2092,6 +2257,37 @@
           "name": "Class",
           "type": "string",
           "description": "CSS classes added to the stack."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionSwap",
+      "section": "layouts",
+      "need": "Expand a compact surface to reveal replacement content.",
+      "trigger": "The content key changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "ContentKey",
+          "type": "object",
+          "description": "Change this value when replacing the content, not while editing it."
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Current contents of the surface.",
+          "required": true
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the replacement surface."
         },
         {
           "name": "Effects",
@@ -2268,6 +2464,83 @@
           "name": "Class",
           "type": "string",
           "description": "Additional CSS classes for the notification host."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionTree",
+      "section": "layouts",
+      "need": "Show nested items whose branches open and close, and move an item by dragging it.",
+      "trigger": "Drag or Alt + arrow keys",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<TItem>",
+          "description": "Items of the top level.",
+          "required": true
+        },
+        {
+          "name": "ChildrenOf",
+          "type": "Func<TItem, IReadOnlyList<TItem>>",
+          "description": "Children of an item, in order.",
+          "required": true
+        },
+        {
+          "name": "KeyOf",
+          "type": "Func<TItem, object>",
+          "description": "Identity of an item, stable between two renders.",
+          "required": true
+        },
+        {
+          "name": "IsExpanded",
+          "type": "Func<TItem, bool>",
+          "description": "Says whether the branch of an item is open.",
+          "required": true
+        },
+        {
+          "name": "OnToggle",
+          "type": "EventCallback<TItem>",
+          "description": "Raised with an item whose branch must open or close."
+        },
+        {
+          "name": "OnMove",
+          "type": "EventCallback<MotionTreeMove<TItem>>",
+          "description": "Raised when an item was dropped, or moved with the keyboard. The tree only changes when `Items` does."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the tree.",
+          "required": true
+        },
+        {
+          "name": "ToggleLabel",
+          "type": "Func<TItem, string>",
+          "description": "Accessible name of the button that opens or closes the branch of an item.",
+          "required": true
+        },
+        {
+          "name": "MovedText",
+          "type": "Func<TItem, string>",
+          "description": "What to announce once an item moved with the keyboard."
+        },
+        {
+          "name": "Row",
+          "type": "RenderFragment<TItem>",
+          "description": "Content of the row of an item, next to the button that opens its branch.",
+          "required": true
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the tree."
         },
         {
           "name": "Effects",
