@@ -349,6 +349,7 @@ async function checkReducedMotion(browser) {
     await require('./morph.cjs')(page, true);
     await require('./avatars.cjs')(page, true);
     await require('./lists.cjs')(page, true);
+    await require('./tag-input.cjs')(page, true);
     await require('./morph-button.cjs')(page, true);
     await require('./magnetic-slider.cjs')(page, true);
     await require('./layouts.cjs')(page, true);
@@ -388,6 +389,7 @@ async function checkReducedMotion(browser) {
         await require('./morph.cjs')(page);
         await require('./avatars.cjs')(page);
         await require('./lists.cjs')(page);
+        await require('./tag-input.cjs')(page);
         await require('./morph-button.cjs')(page);
         await require('./magnetic-slider.cjs')(page);
         await require('./layouts.cjs')(page);

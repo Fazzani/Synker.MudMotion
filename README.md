@@ -41,6 +41,24 @@ Add a switch to an interactive page to toggle the sliding tab indicator.
 }
 ```
 
+## Tag input with suggestions and removable chips
+
+[Try MotionTagInput](https://mudblazor-transition.onrender.com/interactions#tag-input) to enter multiple keywords. Pick a suggestion, press Enter, type a comma or use **+**. Backspace in the empty field removes the last chip. Selected tags leave the suggestions until removed.
+
+```razor
+<MotionTagInput Label="Tags" @bind-Value="_tags" Name="tags"
+                Suggestions='@(["Blazor", "Design", "Mobile", "Web"])'
+                MaxTags="10" MaxLength="30" />
+
+@code {
+    private string[] _tags = ["Blazor"];
+}
+```
+
+`ValueChanged` receives the updated string array. Tags are unique ignoring case. `MaxTags` and `MaxLength` default to 10 and 30. Use `AddLabel`, `RemoveLabel` and `Hint` to customize the instructions, `Class` for styling and `Effects="false"` to disable transitions.
+
+In static SSR, load the same CSS and JavaScript as above. `Name` submits a comma-separated form field. After the custom element is ready, set its `value` and `dataset.suggestions` to comma-separated strings. Call `commit()` before reading the form programmatically to include pending text.
+
 ## Notifications
 
 Place one `MotionToaster` in your interactive layout. Keep the app's generated `YourApp.styles.css` link for the scoped styles. The `transition.js` module loads `toaster.js` for you.

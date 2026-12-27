@@ -2510,6 +2510,81 @@
       ]
     },
     {
+      "name": "MotionTagInput",
+      "section": "controls",
+      "need": "Tag input with autocomplete suggestions and removable animated chips. Enter multiple tags or keywords as free text.",
+      "trigger": "Add a tag with Enter, a comma or a suggestion. Remove a chip with Backspace or its button.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#tag-input",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible field label and accessible name.",
+          "default": "Tags"
+        },
+        {
+          "name": "AddLabel",
+          "type": "string",
+          "description": "Accessible name of the add button.",
+          "default": "Add tag"
+        },
+        {
+          "name": "RemoveLabel",
+          "type": "string",
+          "description": "Accessible name prefix for each remove button, followed by the tag.",
+          "default": "Remove tag"
+        },
+        {
+          "name": "Hint",
+          "type": "string",
+          "description": "Instructions below the input. Defaults to the Enter shortcut and tag limit."
+        },
+        {
+          "name": "Value",
+          "type": "string[]",
+          "description": "Selected tags. Use @bind-Value for two-way binding. Commas separate tags."
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<string[]>",
+          "description": "Receives the selected tags after an addition or removal."
+        },
+        {
+          "name": "Suggestions",
+          "type": "string[]",
+          "description": "Tags suggested while typing. Free text is allowed and selected tags are excluded."
+        },
+        {
+          "name": "MaxTags",
+          "type": "int",
+          "description": "Maximum number of tags. Defaults to ten.",
+          "default": "10"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "description": "Maximum length of one tag. Defaults to thirty characters.",
+          "default": "30"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "description": "Optional form field name for the comma-separated tags, including in static SSR."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the field."
+        }
+      ]
+    },
+    {
       "name": "MotionToaster",
       "section": "feedback",
       "need": "Stack notifications and morph an operation into its result.",

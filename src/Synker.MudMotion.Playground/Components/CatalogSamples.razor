@@ -30,7 +30,16 @@
 <InteractionExample Anchor="group" Title="@T("Group that unfolds", "Groupe qui se déplie")" Effects="Effects" Source="@Group"
                     Description="@T("Open the group: each picture travels to its row, and comes back when you close.", "Ouvrez le groupe : chaque portrait rejoint sa ligne, puis revient à la fermeture.")" />
 
+<InteractionExample Anchor="tag-input" Title="@T("Tag input", "Saisie de tags")" Effects="Effects" Source="@Tags"
+                    Description="@T("Type a keyword or pick a suggestion. Press Backspace in the empty field to remove the last tag.", "Saisissez un mot-clé ou choisissez une suggestion. Dans le champ vide, utilisez Retour arrière pour retirer le dernier tag.")" />
+
 @code {
+    private static string Tags => $"""
+        <MotionTagInput Label="Tags" Value='@(["Blazor"])'
+                        Suggestions='@(["Blazor", "Design", "Mobile", "Web"])'
+                        MaxTags="5" Effects="@Effects" />
+        """;
+
     [Parameter] public bool Effects { get; set; }
 
     private static string Shimmer => $"""

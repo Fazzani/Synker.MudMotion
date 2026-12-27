@@ -157,6 +157,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `MotionButton` · `Filled` | A wave of light crosses the button | `Size`, `Color`, `OnClick`, `ShowControls` |
 | `MotionButton` · `Outlined` | A beam travels around the outline | `Size`, `Color`, `Disabled`, `OnClick` |
 | `MotionButton` · `Text` | A highlight sweeps across the label | `Size`, `Color`, `OnClick`, `ChildContent` |
+| [`MotionTagInput`](https://mudblazor-transition.onrender.com/interactions#tag-input) | Enter multiple tags with suggestions and removable chips. Press Enter or comma to add a keyword, Backspace to remove the last tag. | `@bind-Value`, `Suggestions`, `Label`, `Name`, `MaxTags`, `MaxLength`, `Effects` |
 | `MotionCombobox<TItem>` | The list fades in under the field and its options enter one after another. Typing filters the list without replaying the entrance. | `@bind-Value`, `@bind-Text`, `Items`, `ToStringFunc`, `SearchFunc`, `DebounceMs`, `AllowFreeText`, `Loading`, `EmptyText`, `MaxItems` |
 | `MotionFields` | Outlined fields gain a focus ring. Underlined inputs in `.catalog-inputs` keep their native bottom line. | `Options`, `InitialSelection`, labels |
 | `MotionTabs` | The slider follows the active tab and the panel enters in the direction of navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |

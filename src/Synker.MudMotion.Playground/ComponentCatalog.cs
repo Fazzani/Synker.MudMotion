@@ -164,7 +164,8 @@ internal static partial class ComponentCatalog
                         meta.Section,
                         meta.Need,
                         meta.Trigger,
-                        Anchors.TryGetValue(meta.Section, out var anchor) ? DemoUrl + anchor : null,
+                        name == nameof(MotionTagInput) ? DemoUrl + "#tag-input"
+                            : Anchors.TryGetValue(meta.Section, out var anchor) ? DemoUrl + anchor : null,
                         parameters
                     )
                 );

@@ -5,12 +5,12 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 47);
+    assert.equal(await allSamples.count(), 48);
     assert.equal(await gallery.locator('.layout-samples .interaction-sample').count(), 5);
     assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 8);
     assert.equal(await samples.count(), 11);
-    assert.equal(await gallery.locator('.catalog-samples .interaction-sample').count(), 14);
+    assert.equal(await gallery.locator('.catalog-samples .interaction-sample').count(), 15);
     assert.equal(await gallery.locator('.effect-samples .interaction-sample').count(), 2);
 
     for (const sample of await allSamples.all()) {

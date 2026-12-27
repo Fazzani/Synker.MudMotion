@@ -18,6 +18,9 @@ module.exports = async function checkCatalog(origin) {
     const json = await fetchText(origin, '/components.json');
     const catalog = JSON.parse(json);
     assert.ok(catalog.components.length >= 24);
+    const tags = catalog.components.find(c => c.name === 'MotionTagInput');
+    assert.match(tags.need, /tag input.*suggestions.*chips/i);
+    assert.ok(tags.demo.endsWith('/interactions#tag-input'));
     for (const component of catalog.components) {
         assert.ok(component.need && component.trigger, `${component.name} needs a need and a trigger`);
         assert.ok(component.parameters.some(p => p.name === 'Effects') || component.name === 'MotionScope' || component.name === 'CopyCodeButton',

@@ -1,0 +1,58 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Tag input with autocomplete suggestions and removable animated chips. Enter multiple tags or keywords as free text.", "Add a tag with Enter, a comma or a suggestion. Remove a chip with Backspace or its button.", Section = "controls")]
+
+<motion-tag-input class="motion-tag-input @Class" data-effects="@(EffectsEnabled ? "on" : "off")"
+                  data-value="@string.Join(',', Value)" data-suggestions="@string.Join(',', Suggestions)"
+                  data-limit="@Math.Max(1, MaxTags)" data-remove="@RemoveLabel">
+    <label for="@_id">@Label</label>
+    <div class="motion-tag-field">
+        <div role="list" aria-label="@Label" aria-live="polite"></div>
+        <input id="@_id" list="@(_id + "-options")" maxlength="@Math.Max(1, MaxLength)"
+               autocomplete="off" enterkeyhint="done" aria-describedby="@(_id + "-hint")" />
+        <button type="button" aria-label="@AddLabel" disabled>+</button>
+    </div>
+    <datalist id="@(_id + "-options")"></datalist>
+    <input type="hidden" name="@Name" value="@string.Join(',', Value)" @onchange="Changed" />
+    <small id="@(_id + "-hint")">@(Hint ?? T($"Press Enter to add a tag. Up to {Math.Max(1, MaxTags)} tags.", $"Validez chaque tag avec Entrée, {Math.Max(1, MaxTags)} au maximum."))</small>
+</motion-tag-input>
+
+@code {
+    private readonly string _id = $"tags-{Guid.NewGuid():N}";
+
+    /// <summary>Visible field label and accessible name.</summary>
+    [Parameter] public string Label { get; set; } = "Tags";
+
+    /// <summary>Accessible name of the add button.</summary>
+    [Parameter] public string AddLabel { get; set; } = T("Add tag", "Ajouter le tag");
+
+    /// <summary>Accessible name prefix for each remove button, followed by the tag.</summary>
+    [Parameter] public string RemoveLabel { get; set; } = T("Remove tag", "Retirer le tag");
+
+    /// <summary>Instructions below the input. Defaults to the Enter shortcut and tag limit.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Selected tags. Use @bind-Value for two-way binding. Commas separate tags.</summary>
+    [Parameter] public string[] Value { get; set; } = [];
+
+    /// <summary>Receives the selected tags after an addition or removal.</summary>
+    [Parameter] public EventCallback<string[]> ValueChanged { get; set; }
+
+    /// <summary>Tags suggested while typing. Free text is allowed and selected tags are excluded.</summary>
+    [Parameter] public string[] Suggestions { get; set; } = [];
+
+    /// <summary>Maximum number of tags. Defaults to ten.</summary>
+    [Parameter] public int MaxTags { get; set; } = 10;
+
+    /// <summary>Maximum length of one tag. Defaults to thirty characters.</summary>
+    [Parameter] public int MaxLength { get; set; } = 30;
+
+    /// <summary>Optional form field name for the comma-separated tags, including in static SSR.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>Additional CSS classes for the field.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    private Task Changed(ChangeEventArgs args) =>
+        ValueChanged.InvokeAsync((args.Value?.ToString() ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+}

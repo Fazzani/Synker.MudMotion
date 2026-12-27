@@ -6,5 +6,6 @@ import './mascot.js';
 import './reveal.js';
 import './chart-tip.js';
 import './avatar-group.js';
+import './tag-input.js';
 import './toaster.js';
 import './range-controls.js';

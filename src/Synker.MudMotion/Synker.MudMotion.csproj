@@ -9,7 +9,7 @@
     <Description>Animated Razor components and CSS effects for MudBlazor. Add button feedback, loading and success states, and enter and exit transitions. Components follow the active theme, respect reduced motion and provide English and French labels.</Description>
     <PackageIcon>icon.png</PackageIcon>
     <PackageProjectUrl>https://mudblazor-transition.onrender.com/</PackageProjectUrl>
-    <PackageTags>blazor;mudblazor;razor;components;animation;transitions;microinteractions;css;accessibility;reduced-motion</PackageTags>
+    <PackageTags>blazor;mudblazor;razor;components;animation;transitions;microinteractions;tags;tag-input;chips;autocomplete;css;accessibility;reduced-motion</PackageTags>
     <Copyright>© $([System.DateTime]::UtcNow.Year) Synker</Copyright>
     <RepositoryUrl>https://github.com/Fazzani/Synker.MudMotion</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
