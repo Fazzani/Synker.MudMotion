@@ -31,7 +31,7 @@ module.exports = async function checkCombobox(page, mobile = false) {
     // The filter ignores case and accents, and highlights the matching part.
     await project.pressSequentially('CELESTE');
     await page.waitForFunction(() => document.querySelectorAll('.motion-combobox-popover.mud-popover-open [role=option]').length === 1);
-    assert.equal(await options.locator('mark').textContent(), 'Céleste');
+    await options.locator('mark').filter({ hasText: /^Céleste$/ }).waitFor();
     await status.filter({ hasText: '1 résultat' }).waitFor({ state: 'attached' });
 
     // Keyboard only: filter, Enter to pick, Tab to the dependent field while its list loads.
@@ -39,7 +39,7 @@ module.exports = async function checkCombobox(page, mobile = false) {
     await status.filter({ hasText: '3 résultats' }).waitFor({ state: 'attached' });
     assert.ok(await focused(project));
     await project.pressSequentially('bor');
-    await options.filter({ hasText: 'Boréal Logistique' }).waitFor();
+    await options.filter({ hasText: 'Boréal Logistique' }).locator('mark').filter({ hasText: /^Bor$/ }).waitFor();
     await project.press('Enter');
     await page.waitForFunction(el => el.value === 'Boréal Logistique', await project.elementHandle());
     assert.equal(await project.getAttribute('aria-expanded'), 'false');
@@ -54,15 +54,15 @@ module.exports = async function checkCombobox(page, mobile = false) {
     assert.equal(await repository.getAttribute('aria-expanded'), 'true');
     await status.filter({ hasText: '5 résultats' }).waitFor({ state: 'attached' });
 
+    const repositoryMatch = options.filter({ hasText: 'étiquettes-transport' });
     await repository.pressSequentially('etiq');
-    await options.filter({ hasText: 'étiquettes-transport' }).waitFor();
-    assert.equal(await options.locator('mark').textContent(), 'étiq');
+    await repositoryMatch.locator('mark').filter({ hasText: /^étiq$/ }).waitFor();
     if (!mobile) {
         // Later keystrokes replace the options without replaying their entrance.
         await page.waitForTimeout(500);
         await repository.press('Backspace');
-        await options.first().waitFor();
-        assert.equal(await options.first().evaluate(el => getComputedStyle(el).animationName), 'none');
+        await repositoryMatch.locator('mark').filter({ hasText: /^éti$/ }).waitFor();
+        assert.equal(await repositoryMatch.evaluate(el => getComputedStyle(el).animationName), 'none');
     }
 
     // No match: EmptyText in the list and in the live region.
