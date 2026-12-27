@@ -1,0 +1,85 @@
+.agent-board {
+    --card: var(--mud-palette-surface);
+    --muted: var(--mud-palette-text-secondary);
+    --mt-stack-surface: var(--card);
+    --mt-stack-overlap: 5px;
+    --mt-stack-ring: 1px;
+    width: min(100%, 28rem);
+    padding: .25rem;
+    color: var(--mud-palette-text-primary);
+    background: var(--mud-palette-background);
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 1rem;
+    font-size: .9rem;
+}
+
+.agent-board button { color: inherit; font: inherit; cursor: pointer; }
+.agent-board button:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+.agent-header, .agent-toggle, .agent-tags, .agent-tags span, .agent-meta,
+.agent-chat, .agent-time, .agent-status { display: flex; align-items: center; gap: .38rem; }
+
+.agent-header { padding-inline: .5rem .15rem; }
+.agent-toggle { flex: 1; justify-content: flex-start; min-height: 44px; font-weight: 500; border-radius: .5rem; }
+.agent-count, .agent-status, .agent-meta, .agent-tags { color: var(--muted); }
+.agent-ring {
+    width: .9rem;
+    aspect-ratio: 1;
+    margin-inline: .2rem;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--mud-palette-info) 28%, transparent);
+    border-top-color: var(--mud-palette-info);
+}
+.agent-ring[data-paused] { border-color: var(--muted); }
+.agent-body { display: grid; grid-template-rows: 1fr; }
+.agent-body > div { min-height: 0; overflow: clip; }
+.agent-body[inert] { grid-template-rows: 0fr; }
+.agent-toggle[aria-expanded=false] ::deep svg { rotate: -90deg; }
+.agent-card {
+    padding: .85rem 1rem;
+    margin-block-end: .3rem;
+    background: var(--card);
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: .8rem;
+}
+.agent-card h3 { margin: .72rem 0 .1rem; font-size: 1rem; font-weight: 500; line-height: 1.4; }
+.agent-card ::deep svg { font-size: 1rem; flex-shrink: 0; }
+.agent-tags, .agent-meta { font-size: .86rem; }
+.agent-tags span, .agent-chat .high {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    border-radius: .38rem;
+    padding: .12rem .45rem;
+    font-weight: 500;
+}
+.agent-tags ::deep svg { font-size: .87rem; }
+.high { color: color-mix(in srgb, var(--mud-palette-error) 68%, var(--mud-palette-text-primary)); }
+.normal { color: color-mix(in srgb, var(--mud-palette-info) 65%, var(--mud-palette-text-primary)); }
+.agent-meta { margin-top: 1.15rem; flex-wrap: wrap; }
+.agent-time { margin-inline: auto .35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agent-chat {
+    min-height: 2rem;
+    padding-inline: .5rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: .65rem;
+}
+.agent-chat:is(:hover, [aria-expanded=true]), .agent-toggle:hover { background: var(--mud-palette-action-default-hover); }
+.agent-chat .high { padding: 0 .3rem; }
+.agent-messages { margin-top: .75rem; border-inline-start: 2px solid var(--mud-palette-divider); padding-inline: .7rem; }
+.agent-messages p { margin: .2rem 0; }
+.agent-avatar { display: grid; border-radius: 50%; border: 1px solid var(--mud-palette-divider); place-items: center; width: 1.6rem; height: 1.6rem; }
+.agent-avatar ::deep .matrix-dot-grid { grid-template-columns: repeat(4, 3px); gap: 1px; padding: 0; }
+.agent-avatar ::deep .matrix-dot { block-size: 3px; border-radius: 1px; }
+.agent-meta > .agent-avatar { border-color: transparent; width: 1.15rem; }
+.agent-avatar ::deep .matrix-dot-loader[data-loading=false] .matrix-dot { opacity: .6; }
+.agent-body ::deep .motion-inline-composer { margin: .15rem; border-radius: .7rem; }
+.agent-body ::deep .motion-inline-composer-submit { border-radius: 50%; }
+
+@media (pointer: coarse) {
+    .agent-chat { min-height: 44px; }
+    .agent-card { padding: .7rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    [data-effects=on] .agent-body { transition: grid-template-rows var(--mt-duration-layout) var(--mt-ease-out); }
+    [data-effects=on] .agent-toggle ::deep svg { transition: rotate var(--mt-duration-enter) var(--mt-ease-out); }
+    [data-effects=on] .agent-ring:not([data-paused]) { animation: agent-spin 1.3s linear infinite; }
+    @keyframes agent-spin { to { rotate: 360deg; } }
+}

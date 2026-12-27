@@ -12,6 +12,9 @@
 <InteractionExample Anchor="layout-swap" Title="@T("Replacing panel content", "Changement de contenu")" Effects="Effects"
                     Source="@SwapSource"
                     Description="@T("Switch between the summary and the details. Focus stays on the switch.", "Basculez entre le résumé et les détails. Le bouton conserve le focus.")" />
+<InteractionExample Anchor="layout-agents" Title="@T("Agent activity", "Activité des agents")" Effects="Effects"
+                    Source="@AgentSource"
+                    Description="@T("Add a task or pause the simulated agents from the menu. Collapse the list to see who is working.", "Ajoutez une tâche ou suspendez les agents simulés dans le menu. Repliez la liste pour voir qui travaille.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
@@ -19,5 +22,6 @@
     private const string ResizerSource = """<ResizerExample Effects="@Effects" Width="136" />""";
     private const string BoardSource = """<BoardExample Effects="@Effects" />""";
     private const string TreeSource = """<TreeExample Effects="@Effects" />""";
+    private const string AgentSource = """<AgentActivityExample Effects="@Effects" />""";
     private const string SwapSource = """<SwapExample Effects="@Effects" />""";
 }

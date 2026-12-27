@@ -5,8 +5,8 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 46);
-    assert.equal(await gallery.locator('.layout-samples .interaction-sample').count(), 4);
+    assert.equal(await allSamples.count(), 47);
+    assert.equal(await gallery.locator('.layout-samples .interaction-sample').count(), 5);
     assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 8);
     assert.equal(await samples.count(), 11);
@@ -216,6 +216,11 @@ module.exports = async function checkInteractions(page) {
     const effectsSwitch = gallery.getByText('Effets activés', { exact: true });
     await effectsSwitch.click();
     await core.locator('[data-effects="false"]:has(> .notification-bell)').waitFor();
+    const agents = gallery.locator('#layout-agents');
+    await agents.locator('.motion-inline-composer[data-effects=off]').waitFor();
+    const activity = agents.locator('.motion-status-text__value').first();
+    assert.equal(await activity.evaluate(el => getComputedStyle(el).animationName), 'none');
+    assert.equal(await agents.locator('.agent-ring').evaluate(el => getComputedStyle(el).animationName), 'none');
     await notify.press('Enter');
     await gallery.getByText('4 notifications', { exact: true }).waitFor();
     await draw();

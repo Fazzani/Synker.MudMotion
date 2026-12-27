@@ -1,0 +1,20 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Add an item without leaving the list.", "Activate the add row", Section = "layouts")]
+
+<div class="motion-inline-composer @Class" data-open="@(_open ? "true" : "false")" data-effects="@(EffectsEnabled ? "on" : "off")">
+    <span class="motion-inline-composer-plus" aria-hidden="true">+</span>
+    @if (_open)
+    {
+        <form @onsubmit="SubmitAsync" @onsubmit:preventDefault @onkeydown="HandleKeyDown">
+            <input @ref="_input" aria-label="@Placeholder" placeholder="@Placeholder" autocomplete="off"
+                   @bind="_draft" @bind:event="oninput" @onblur="CloseIfEmpty" readonly="@_submitting" />
+            <button type="submit" class="motion-inline-composer-submit" aria-label="@SubmitLabel" title="@SubmitLabel"
+                    disabled="@(_submitting || string.IsNullOrWhiteSpace(_draft))">↑</button>
+        </form>
+    }
+    else
+    {
+        <button type="button" class="motion-inline-composer-trigger" @ref="_trigger" @onclick="Open">@Label</button>
+    }
+</div>

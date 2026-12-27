@@ -1,0 +1,27 @@
+@import './border-beam.css';
+
+/* The nearest explicit theme wins over the system preference, including nested previews. */
+@media (prefers-color-scheme: dark) {
+    :root { --mt-beam-dark: 1; }
+}
+[data-theme="dark"] { --mt-beam-dark: 1; }
+[data-theme="light"] { --mt-beam-dark: 0; }
+
+/* The preset multiplies the stroke by .26. Keep its inner glow unchanged. */
+[data-beam="playbook"] {
+    --beam-stroke-opacity: calc(1 + 2 * var(--mt-beam-dark, 0));
+}
+[data-beam="playbook"]:is([data-active], [data-fading])::after {
+    padding: var(--beam-width, calc(1px + 1px * var(--mt-beam-dark, 0)));
+}
+
+/* Keep focus rings visible and limit attention to the first two laps. */
+[data-beam="playbook"][data-beam-trigger] { overflow: visible; }
+[data-beam="playbook"][data-beam-trigger][data-active] { animation-iteration-count: 2, 1; }
+[data-beam="playbook"][data-beam-trigger="focus"][data-active]:not(:focus-within) { animation: none; }
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    [data-beam="playbook"][data-beam-trigger][data-active] { animation: none; }
+    [data-beam="playbook"][data-beam-trigger]::before,
+    [data-beam="playbook"][data-beam-trigger]::after { content: none; }
+}

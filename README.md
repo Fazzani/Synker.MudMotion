@@ -63,11 +63,14 @@ Customize `CloseLabel`, `MoreLabel`, `Class` and `RunAction` on the host. A mess
 
 ## Panels and organization
 
-Try the four editable examples in [Interactions](https://mudblazor-transition.onrender.com/interactions#layouts).
+Try the editable examples in [Interactions](https://mudblazor-transition.onrender.com/interactions#layouts).
 
 - `MotionResizer` is a vertical separator for a panel at the inline start. Bind its `Value` and set the parent's `--panel-size` from the same width, or set `Variable` to use another custom property. `Min`, `Max` and `Default` define the range and reset width. `Collapsed`, `CollapsedSize` and `CollapsedChanged` enable folding. Drag or use the arrow keys to resize. Home and End reach the limits. Enter or double-click resets the width.
 - `MotionBoard<TItem>` renders the given `Columns` with cards from `ItemsOf`. Supply stable `KeyOf` values, accessible `LabelOf` names, a `Card` template and `CanMove` rules. Update the lists in `OnMove`. Use `TotalOf` and `ColumnFooter` for partially loaded columns, or `--mt-board-column-width` to control column sizing. Cards move between columns by drag, long press or Alt + Left/Right.
 - `MotionTree<TItem>` renders `Items` and `ChildrenOf` with your `Row` template and stable `KeyOf` values. Include a focusable link or button in each row for keyboard moves and supply `ToggleLabel` for each branch. The host updates expansion in `OnToggle` and reorders items in `OnMove`. The move contains the new `Parent` and the sibling to insert `Before`, with `null` meaning the root or the end of the branch respectively. Alt + Up/Down reorders and Alt + Left/Right changes level. Touch users can press and hold, then drag. `MovedText` provides the keyboard announcement.
+- `MotionInlineComposer` opens a single-line input in place. Set `Label`, `Placeholder` and `SubmitLabel` to name the controls. `OnSubmit` receives the trimmed text on Enter or button press. Blank entries are ignored. Escape discards the draft. Submission and cancellation return focus to the trigger. Leaving a non-empty field keeps the draft.
+- `ThinkingStates` with `Inline="true"` renders the current stage through `MotionStatusText` without the start/stop button. Drive `Step` from the host (0–2 for the stages, 3 for success) or set `Succeeded` for the outcome. The [agent activity example](https://mudblazor-transition.onrender.com/interactions#layout-agents) uses `Announce="false"` so that simulated updates do not repeatedly interrupt screen readers.
+- `MotionStatusText` shows `Text` on one line and animates each replacement without resizing its row. The full value stays available to assistive technology. Set `Announce="false"` for frequent updates. Both components accept `Class` and `Effects`.
 - `MotionSwap` reveals new `ChildContent` when `ContentKey` changes. Keep the trigger outside the swap to retain focus, and keep the key stable while users edit the current content.
 
 ## Portraits

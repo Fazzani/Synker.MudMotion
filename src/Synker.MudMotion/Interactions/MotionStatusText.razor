@@ -1,0 +1,8 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Show the latest activity in one line.", "The status text changes", Section = "layouts")]
+
+<span class="motion-status-text @Class" data-effects="@(EffectsEnabled && _changed ? "on" : "off")"
+      aria-live="@(Announce ? "polite" : "off")" aria-atomic="true">
+    <span @key="Text" class="motion-status-text__value" title="@Text">@Text</span>
+</span>

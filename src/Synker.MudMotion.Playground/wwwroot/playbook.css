@@ -316,6 +316,7 @@ body:has(.preview-shell)::after {
 .resizer-example output { font-variant-numeric: tabular-nums; }
 .resizer-example .mud-button { min-width: 0; padding-inline: .35rem; }
 .board-example { --mt-board-column-width: minmax(0, 1fr); }
+#layout-agents .interaction-stage { min-height: 0; }
 #layout-tree .interaction-stage { place-items: stretch; }
 .board-example-card { display: grid; align-content: center; min-block-size: 32px; }
 .tree-example-entry {

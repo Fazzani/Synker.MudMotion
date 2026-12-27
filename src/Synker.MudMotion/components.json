@@ -1487,6 +1487,50 @@
       ]
     },
     {
+      "name": "MotionInlineComposer",
+      "section": "layouts",
+      "need": "Add an item without leaving the list.",
+      "trigger": "Activate the add row",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Text of the button that opens the editor.",
+          "default": "Add item"
+        },
+        {
+          "name": "Placeholder",
+          "type": "string",
+          "description": "Prompt and accessible name of the text field.",
+          "default": "Enter an item"
+        },
+        {
+          "name": "SubmitLabel",
+          "type": "string",
+          "description": "Accessible name and tooltip for the submit button.",
+          "default": "Add"
+        },
+        {
+          "name": "OnSubmit",
+          "type": "EventCallback<string>",
+          "description": "Receives the trimmed, non-empty text when submitted.",
+          "required": true
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the composer."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionLineChart",
       "section": "charts",
       "need": "Trace a trend across successive observations.",
@@ -2267,6 +2311,38 @@
       ]
     },
     {
+      "name": "MotionStatusText",
+      "section": "layouts",
+      "need": "Show the latest activity in one line.",
+      "trigger": "The status text changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#layouts",
+      "parameters": [
+        {
+          "name": "Text",
+          "type": "string",
+          "description": "Current status displayed in the line.",
+          "required": true
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Additional CSS classes for the status line."
+        },
+        {
+          "name": "Announce",
+          "type": "bool",
+          "description": "Whether assistive technology should announce changes politely.",
+          "default": "true"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionSwap",
       "section": "layouts",
       "need": "Expand a compact surface to reveal replacement content.",
@@ -2907,6 +2983,18 @@
           "name": "Effects",
           "type": "bool",
           "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "description": "Show only the current label on one line. Drive the stages with Step, Busy or Succeeded instead of the built-in button.",
+          "default": "false"
+        },
+        {
+          "name": "Announce",
+          "type": "bool",
+          "description": "Announce label changes politely. Turn this off for frequently updating lists.",
           "default": "true"
         },
         {

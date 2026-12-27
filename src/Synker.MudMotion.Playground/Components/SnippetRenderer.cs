@@ -42,6 +42,7 @@ internal static class SnippetRenderer
             typeof(BoardExample),
             typeof(TreeExample),
             typeof(SwapExample),
+            typeof(AgentActivityExample),
         ])
         .Select(type => (type.Name, type))
         // Generic native controls use the value type of the examples.

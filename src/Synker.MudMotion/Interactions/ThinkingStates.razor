@@ -3,6 +3,12 @@
 @implements IAsyncDisposable
 @attribute [MotionCatalog("Show the stages of a longer operation as it progresses.", "Busy, Step and Succeeded changes", Section = "actions")]
 
+@if (Inline)
+{
+    <MotionStatusText Text="@CurrentLabel" Announce="Announce" Effects="EffectsEnabled" />
+    return;
+}
+
 <div class="motion-thinking" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="--thinking-hold: @(_runStateDurationMs)ms" data-state="@State">
     <div class="motion-thinking-status">
@@ -19,7 +25,7 @@
             }
             <span @key="(CurrentStep, true)" class="motion-thinking-current" data-label="@CurrentLabel">@CurrentLabel</span>
         </div>
-        <span class="mud-sr-only" role="status">@CurrentLabel</span>
+        <span class="mud-sr-only" role="@(Announce ? "status" : null)">@CurrentLabel</span>
     </div>
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun" Disabled="ButtonDisabled">
         @(State == "running" ? StopLabel : RunLabel)
@@ -27,6 +33,12 @@
 </div>
 
 @code {
+    /// <summary>Show only the current label on one line. Drive the stages with Step, Busy or Succeeded instead of the built-in button.</summary>
+    [Parameter] public bool Inline { get; set; }
+
+    /// <summary>Announce label changes politely. Turn this off for frequently updating lists.</summary>
+    [Parameter] public bool Announce { get; set; } = true;
+
     /// <summary>Label of the button that starts a run.</summary>
     [Parameter] public string RunLabel { get; set; } = T("Start preparation", "Lancer la préparation");
     /// <summary>Label of the button while a run is busy.</summary>

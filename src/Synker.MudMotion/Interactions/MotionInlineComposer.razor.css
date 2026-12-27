@@ -1,0 +1,132 @@
+.motion-inline-composer {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: center;
+    position: relative;
+    min-height: 2.75rem;
+    color: var(--mud-palette-text-secondary);
+    border: 1px solid transparent;
+    border-radius: var(--mud-default-borderradius);
+    transition: background-color var(--mt-duration-fast, 150ms), border-color var(--mt-duration-fast, 150ms);
+}
+
+.motion-inline-composer[data-open="true"] {
+    background-color: var(--mud-palette-surface);
+    border-color: var(--mud-palette-lines-inputs);
+}
+
+.motion-inline-composer[data-open="true"]:focus-within {
+    border-color: var(--mud-palette-primary);
+}
+
+.motion-inline-composer-plus {
+    text-align: center;
+    font-size: 1.25em;
+    pointer-events: none;
+}
+
+.motion-inline-composer-trigger,
+.motion-inline-composer input,
+.motion-inline-composer-submit {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+}
+
+.motion-inline-composer-trigger {
+    display: block;
+    text-align: start;
+    cursor: pointer;
+    padding: .5rem .5rem .5rem 0;
+}
+
+.motion-inline-composer-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mud-default-borderradius);
+}
+
+.motion-inline-composer-trigger:hover,
+.motion-inline-composer-trigger:active {
+    color: var(--mud-palette-text-primary);
+}
+
+.motion-inline-composer-trigger:focus-visible::after,
+.motion-inline-composer-submit:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 1px;
+}
+
+.motion-inline-composer form {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline-end: .25rem;
+}
+
+.motion-inline-composer input {
+    flex: 1;
+    min-width: 0;
+    padding: .5rem 0;
+    outline: none;
+    color: var(--mud-palette-text-primary);
+}
+
+.motion-inline-composer input::placeholder {
+    color: var(--mud-palette-text-secondary);
+    opacity: 1;
+}
+
+.motion-inline-composer-submit {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--mud-default-borderradius);
+    background-color: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
+    cursor: pointer;
+}
+
+.motion-inline-composer-submit:enabled:hover,
+.motion-inline-composer-submit:enabled:active {
+    background-color: var(--mud-palette-primary-darken);
+}
+
+.motion-inline-composer-submit:disabled {
+    color: var(--mud-palette-action-disabled);
+    background-color: var(--mud-palette-action-disabled-background);
+    cursor: default;
+}
+
+.motion-inline-composer[data-effects="off"] {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-inline-composer[data-effects="on"] :is(form, .motion-inline-composer-trigger) {
+        transition: opacity var(--mt-duration-enter, 180ms), translate var(--mt-duration-enter, 180ms) var(--mt-ease-out, ease-out);
+    }
+
+    .motion-inline-composer[data-effects="on"] .motion-inline-composer-submit {
+        transition: scale var(--mt-duration-enter, 180ms) var(--mt-ease-out, ease-out);
+    }
+
+    @starting-style {
+        .motion-inline-composer[data-effects="on"] :is(form, .motion-inline-composer-trigger) { opacity: 0; translate: 0 .2rem; }
+        .motion-inline-composer[data-effects="on"] .motion-inline-composer-submit { scale: .75; }
+    }
+}
+
+@media (pointer: coarse) {
+    .motion-inline-composer-submit { width: 44px; height: 44px; }
+    .motion-inline-composer input { font-size: max(1em, 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-inline-composer {
+        transition: none;
+    }
+}

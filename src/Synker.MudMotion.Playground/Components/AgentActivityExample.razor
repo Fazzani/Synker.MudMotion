@@ -1,0 +1,94 @@
+@namespace Synker.MudMotion.Playground
+@implements IDisposable
+
+<div class="agent-board" data-effects="@(Effects ? "on" : "off")">
+    <div class="agent-header">
+        <button type="button" class="agent-toggle" aria-expanded="@(_expanded ? "true" : "false")"
+                @onclick="() => _expanded = !_expanded">
+            <span class="agent-ring" data-paused="@_paused" aria-hidden="true"></span>
+            @(_paused ? T("Paused", "En pause") : T("In Progress", "En cours"))
+            <span class="agent-count">@_tasks.Count</span>
+            <MudIcon Icon="@Icons.Material.Outlined.ExpandMore" Size="Size.Small" />
+        </button>
+        @if (!_expanded)
+        {
+            @Team(_tasks.SelectMany(task => task.Agents).ToArray())
+        }
+        <MudMenu Icon="@Icons.Material.Outlined.MoreHoriz" AriaLabel="@T("Task actions", "Actions des tâches")"
+                 AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
+            <MudMenuItem Icon="@(_paused ? Icons.Material.Outlined.PlayArrow : Icons.Material.Outlined.Pause)"
+                         OnClick="() => _paused = !_paused">
+                @(_paused ? T("Resume all", "Tout reprendre") : T("Pause all", "Tout suspendre"))
+            </MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Outlined.DoneAll" Disabled="@(!_unread)" OnClick="() => _unread = false">
+                @T("Mark chats as read", "Tout marquer comme lu")
+            </MudMenuItem>
+        </MudMenu>
+    </div>
+    <div class="agent-body" inert="@(!_expanded)">
+        <div>
+            <MotionList Items="_tasks" Effects="Effects" Label="@T("Tasks", "Tâches")">
+                <ItemTemplate Context="item">
+                    <article class="agent-card">
+                        <div class="agent-tags">
+                            <span><MudIcon Icon="@Icons.Material.Outlined.Flag" />TASK-@item.Id</span>
+                            <span class="@(item.Id == 194 ? "high" : "normal")">
+                                <MudIcon Icon="@(item.Id == 194 ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.Remove)" />
+                                @(item.Id == 194 ? T("High", "Haute") : T("Normal", "Normale"))
+                            </span>
+                        </div>
+                        <h3>@item.Title</h3>
+                        <div class="agent-status">
+                            <MudIcon Icon="@Icons.Material.Outlined.SubdirectoryArrowRight" />
+                            <ThinkingStates Inline="true" Announce="false" Effects="Effects" Step="@Step(item)"
+                                            PendingLabel="@T("Paused", "En pause")" FirstState="@item.Messages[0]"
+                                            SecondState="@item.Messages[1]" ThirdState="@item.Messages[2]" />
+                        </div>
+                        <div class="agent-meta">
+                            @if (item.Agents.Length == 1)
+                            {
+                                @Avatar(item.Agents[0])
+                                <span>Builder</span>
+                            }
+                            else
+                            {
+                                @Team(item.Agents)
+                            }
+                            <span class="agent-time"><MudIcon Icon="@Icons.Material.Outlined.Schedule" />@item.Minutes min</span>
+                            <button type="button" class="agent-chat" aria-expanded="@(_chat == item ? "true" : "false")"
+                                    @onclick="() => ToggleChat(item)">
+                                <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" />Chat
+                                @if (item.Id == 194 && _unread)
+                                {
+                                    <span class="high">2</span>
+                                }
+                            </button>
+                        </div>
+                        <MotionPresence Visible="@(_chat == item)" Transition="MotionPresenceTransition.Collapse" Effects="Effects">
+                            <div class="agent-messages">
+                                @foreach (var message in item.Messages)
+                                {
+                                    <p>@message</p>
+                                }
+                            </div>
+                        </MotionPresence>
+                    </article>
+                </ItemTemplate>
+            </MotionList>
+            <MotionInlineComposer Label="@T("New Task", "Nouvelle tâche")" Effects="Effects" OnSubmit="AddTask"
+                                  Placeholder="@T("What should an agent do?", "Que doit faire l’agent ?")"
+                                  SubmitLabel="@T("Add task", "Ajouter la tâche")" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private RenderFragment Team(int[] agents) => @<MotionStack Items="agents" Max="3" Effects="Effects">
+        <ItemTemplate Context="agent">@Avatar(agent)</ItemTemplate>
+    </MotionStack>;
+
+    private RenderFragment Avatar(int agent) => @<span class="agent-avatar">
+        <MatrixDotLoader Pattern="@(agent % 4 + 1)" Color="@Colors[agent % Colors.Length]"
+                         Loading="@(!_paused)" ShowControls="false" ShowStatus="false" Effects="Effects" />
+    </span>;
+}

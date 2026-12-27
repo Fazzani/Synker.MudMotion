@@ -1,0 +1,19 @@
+.motion-status-text {
+    display: block;
+    min-inline-size: 0;
+    block-size: 1lh;
+    overflow: hidden;
+}
+
+.motion-status-text__value {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-status-text[data-effects=on] > .motion-status-text__value {
+        animation: motion-thinking-enter var(--mt-duration-enter, 180ms) var(--mt-ease-out, ease-out);
+    }
+}
