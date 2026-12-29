@@ -24,8 +24,11 @@
     // The button that was pressed leaves with its row, so the focus moves to the way back.
     private async Task RemoveAsync(string guest)
     {
-        _removed.Push((_guests.IndexOf(guest), guest));
-        _guests.Remove(guest);
+        // A second click can arrive before the leaving row turns inert.
+        var index = _guests.IndexOf(guest);
+        if (index < 0) return;
+        _removed.Push((index, guest));
+        _guests.RemoveAt(index);
         if (_undo is not null) await _undo.FocusAsync();
     }
 

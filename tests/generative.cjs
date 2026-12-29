@@ -45,6 +45,20 @@ module.exports = async function checkGenerative(browser, origin) {
     await button('Stop').click();
     await button('API Monitoring').click();
     await chart.locator('[data-motion-chart=line]').waitFor();
+    // The suggested prompt stays valid on every turn, and brings its own chart back.
+    const generated = count => page.getByText(`Recent prompts (${count})`, { exact: true }).waitFor();
+    const suggested = await page.getByLabel('Prompt').inputValue();
+    await button('Generate').click();
+    await generated(1);
+    await page.getByLabel('Prompt').fill('bar chart');
+    await button('Generate').click();
+    await generated(2);
+    await chart.locator('[data-motion-chart=bar]').waitFor();
+    await page.getByLabel('Prompt').fill(suggested);
+    await button('Generate').click();
+    await generated(3);
+    await chart.locator('[data-motion-chart=line]').waitFor();
+    assert.equal(await page.getByRole('alert').count(), 0);
     await button('Switch to light mode').click();
     await page.locator('[data-theme=light]').waitFor();
     assert.deepEqual(errors, []);

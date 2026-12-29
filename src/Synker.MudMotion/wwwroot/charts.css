@@ -23,10 +23,9 @@
     overflow-wrap: anywhere;
 }
 
-.motion-chart-labels span {
-    display: block;
-    color: var(--mud-palette-text-secondary);
-}
+.motion-chart-labels span { color: var(--mud-palette-text-secondary); }
+/* Names only: the spans inside the number hide themselves in chart-controls.css. */
+.motion-chart-labels > div > span { display: block; }
 
 .motion-chart[data-motion-chart="donut"] {
     display: flex;

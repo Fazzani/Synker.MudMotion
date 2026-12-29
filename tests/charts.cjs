@@ -9,6 +9,10 @@ module.exports = async function checkCharts(page, reduced = false) {
     await dashboard.scrollIntoViewIfNeeded();
     await charts.locator('motion-reveal[data-once=true][data-revealed]').waitFor();
     assert.equal(await total(), 1867);
+    // Without the rolling digits, only the exact number may take up space.
+    const doubled = await charts.locator('.motion-chart-number').evaluateAll(numbers =>
+        numbers.filter(el => [...el.children].filter(part => part.offsetWidth > 1).length !== 1).length);
+    assert.equal(doubled, 0, `${doubled} chart numbers are not shown exactly once`);
     await dashboard.locator('[data-rank="1"]').getByText('Bastille').waitFor();
     if (reduced) await button('Semaine 2').tap();
     else await button('Semaine 2').click();

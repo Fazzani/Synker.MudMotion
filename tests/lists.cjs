@@ -38,6 +38,12 @@ module.exports = async function checkLists(page, mobile = false) {
     await press(undo);
     await settled(all);
 
+    // A double click reaches the server before the row is inert: it removes one guest, and one undo restores it.
+    await sample.getByRole('button', { name: 'Retirer Noa Petit' }).evaluate(button => { button.click(); button.click(); });
+    await settled(['Inès Morel', 'Mila Chen', 'Sam Roy']);
+    await press(undo);
+    await settled(all);
+
     // Undone before the end of its exit, a row reverses in the wrapper it already had.
     const kept = await sample.evaluate(async root => {
         const row = root.querySelectorAll('.motion-presence')[2];

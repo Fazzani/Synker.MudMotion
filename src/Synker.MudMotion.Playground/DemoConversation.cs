@@ -75,6 +75,8 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
         string Put(string id, object component) => current?.Contains(id) == true
             ? JsonSerializer.Serialize(new { op = "replace", id, component })
             : JsonSerializer.Serialize(new { op = "add", component });
+        // The page prefills this prompt, so it must work on every turn, not only the first.
+        var suggested = prompt.Trim() == example.Prompt;
         if (current == null)
         {
             await foreach (var change in example.Simulate(prompt, token)) yield return change;
@@ -82,7 +84,7 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
         else
         {
             await Task.Delay(250, token);
-            if (Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement"))
+            if (suggested || Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement"))
                 yield return Put("chart", example.Components(prompt)[2]);
         }
 
@@ -115,7 +117,7 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
                 }
             });
         }
-        if (current != null && !Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement",
+        if (current != null && !suggested && !Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement",
             "compar", "previous", "précédente", "explore", "table", "form", "détail", "filtre"))
             throw new FormatException(T("Try a chart, comparison or table.", "Essayez une courbe, une comparaison ou un tableau."));
     }
