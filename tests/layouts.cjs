@@ -99,7 +99,8 @@ module.exports = async function checkLayouts(page, touch = false) {
         await sketch.press('Alt+ArrowUp');
         await tree.getByRole('status').or(tree.locator('[aria-live]')).getByText('Croquis déplacé').waitFor();
         assert.equal(await tree.getByRole('list', { name: 'Préparation', exact: true }).getByRole('link').first().textContent(), 'Croquis');
-        assert.equal(await sketch.evaluate(el => el === document.activeElement), true);
+        await page.waitForFunction(el => el === document.activeElement, await sketch.elementHandle()).catch(async () =>
+            assert.fail(`The focus left the moved item for ${await page.evaluate(() => document.activeElement.outerHTML.slice(0, 200))}`));
 
         // Alt + Left is also the browser's Back: it stays intercepted while the server answers the first press.
         assert.deepEqual(await sketch.evaluate(el => [1, 2].map(() => {

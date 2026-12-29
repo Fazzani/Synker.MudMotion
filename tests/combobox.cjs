@@ -13,6 +13,15 @@ module.exports = async function checkCombobox(page, mobile = false) {
     const focused = locator => locator.evaluate(el => el === document.activeElement);
     const open = async locator => (mobile ? locator.tap() : locator.click());
 
+    // The example loads the repositories for 700 ms: too short to observe on a busy machine.
+    const editor = sample.locator('.snippet-panel');
+    const code = editor.getByRole('textbox');
+    await editor.getByRole('button', { name: 'Code', exact: true }).click();
+    const original = await project.elementHandle();
+    await code.fill((await code.inputValue()).replace('<RepositoryPicker', '<RepositoryPicker LoadDelayMs="3000"'));
+    await page.waitForFunction(el => !el.isConnected, original);
+    await editor.getByRole('button', { name: 'Masquer', exact: true }).click();
+
     // Opening shows every option and announces their count.
     await open(project);
     await page.waitForFunction(() => document.querySelectorAll('.motion-combobox-popover.mud-popover-open [role=option]').length === 3);
@@ -105,18 +114,26 @@ module.exports = async function checkCombobox(page, mobile = false) {
         assert.equal(await options.first().evaluate(el => getComputedStyle(el).animationName), 'none');
         assert.equal(await list.evaluate(el => getComputedStyle(el).translate), 'none');
         await repository.press('Escape');
+        await editor.getByRole('button', { name: 'Code', exact: true }).click();
+        await editor.getByRole('button', { name: 'Réinitialiser le code' }).click();
+        await editor.getByRole('button', { name: 'Masquer', exact: true }).click();
         console.log('Liste avec recherche (mobile, mouvement réduit) : toucher, cibles de 44 px, police de 16 px, liste dans l’écran, sans mouvement');
         return;
     }
 
     // Motion: the list fades in with staggered options while it opens; reduced motion keeps a short fade only.
+    // The entrance ends after 450 ms, so it is recorded from before the list opens.
+    const entrance = await page.evaluateHandle(() => {
+        const seen = {};
+        document.addEventListener('animationstart', event => {
+            if (event.target.matches('.motion-combobox-popover.mud-popover-open [role=option]')) seen.name ??= event.animationName;
+        });
+        return seen;
+    });
     await open(repository);
     await options.first().waitFor();
     assert.ok(await list.evaluate(el => el.classList.contains('motion-combobox-animated')));
-    await page.waitForFunction(() => {
-        const option = document.querySelector('.motion-combobox-popover.mud-popover-open [role=option]');
-        return option && getComputedStyle(option).animationName === 'motion-combobox-option-in';
-    }, null, { timeout: 3000 });
+    await page.waitForFunction(seen => seen.name === 'motion-combobox-option-in', entrance);
     await repository.press('Escape');
     await list.waitFor({ state: 'detached' });
     const savedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -146,9 +163,8 @@ module.exports = async function checkCombobox(page, mobile = false) {
     await sample.locator('.motion-combobox.motion-combobox-effects').first().waitFor();
 
     // MotionScope Effects="false" overrides the component, in an edited example with literal Items.
-    const editor = sample.locator('.snippet-panel');
     await editor.getByRole('button', { name: 'Code', exact: true }).click();
-    await editor.getByRole('textbox').fill(`
+    await code.fill(`
 <MotionScope Effects="false">
     <MotionCombobox Label="Ville" Items='@(["Orléans", "Évry", "Lyon"])' EmptyText="Aucune ville" Effects="true" />
 </MotionScope>`);

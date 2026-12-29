@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.AI;
+using Microsoft.JSInterop;
 using Synker.MudMotion.Generative;
 
 var catalog = new GenerativeCatalog(new GenerativeOptions { MaxComponents = 2, MaxBytes = 1200 }
@@ -80,7 +82,26 @@ if (custom.Parse(incident, data).Count != 1) throw new Exception("Custom compone
 Reject(() => custom.Parse(incident.Replace("Title", "InternalLink"), data));
 Reject(() => custom.Parse(incident.Replace("3", "true"), data));
 Reject(() => custom.Parse(Doc(title), data));
-Console.WriteLine("Generative contracts, data, updates, protocols and streaming passed.");
+
+// A browser that stops answering cancels the calls in progress. A chart that lets that through closes the whole session.
+foreach (var lost in new[] { "import", "enhanceChartNumbers", "disconnectChartNumbers", "" })
+{
+    var numbers = (IAsyncDisposable)Activator.CreateInstance(
+        typeof(Synker.MudMotion.MotionScope).Assembly.GetType("Synker.MudMotion.ChartNumbers", true)!)!;
+    await (Task)numbers.GetType().GetMethod("ConnectAsync")!.Invoke(numbers, [new LostBrowser(lost), default(ElementReference)])!;
+    await numbers.DisposeAsync();
+}
+Console.WriteLine("Generative contracts, data, updates, protocols, streaming and lost connections passed.");
+
+/// <summary>Cancels the named call, or the release of the script when the name is empty.</summary>
+file sealed class LostBrowser(string lost) : IJSRuntime, IJSObjectReference
+{
+    public ValueTask<T> InvokeAsync<T>(string name, object?[]? args) => name == lost
+        ? ValueTask.FromException<T>(new TaskCanceledException($"{name} was canceled."))
+        : ValueTask.FromResult(name == "import" ? (T)(object)this : default!);
+    public ValueTask<T> InvokeAsync<T>(string name, CancellationToken token, object?[]? args) => InvokeAsync<T>(name, args);
+    public ValueTask DisposeAsync() => lost == "" ? ValueTask.FromException(new TaskCanceledException("Release was canceled.")) : default;
+}
 
 public sealed class IncidentCard : Microsoft.AspNetCore.Components.ComponentBase
 {

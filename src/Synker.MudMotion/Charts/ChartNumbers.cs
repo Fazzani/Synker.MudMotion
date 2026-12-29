@@ -3,6 +3,7 @@ using Microsoft.JSInterop;
 
 namespace Synker.MudMotion;
 
+/// <summary>Drives the rolling digits of a chart. A lost circuit, or a browser that stops answering, ends quietly.</summary>
 internal sealed class ChartNumbers : IAsyncDisposable
 {
     private IJSObjectReference? _module;
@@ -24,7 +25,7 @@ internal sealed class ChartNumbers : IAsyncDisposable
             _module = module;
             await module.InvokeVoidAsync("enhanceChartNumbers", element);
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException)
         {
         }
     }
@@ -42,7 +43,7 @@ internal sealed class ChartNumbers : IAsyncDisposable
             await _module.InvokeVoidAsync("disconnectChartNumbers", _element);
             await _module.DisposeAsync();
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException)
         {
         }
     }
