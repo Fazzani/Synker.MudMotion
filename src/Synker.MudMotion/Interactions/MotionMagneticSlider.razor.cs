@@ -27,6 +27,7 @@ public partial class MotionMagneticSlider
     private readonly MotionModule _module = new("magnetic-slider.js");
     private readonly string _id = $"slider-{Guid.NewGuid():N}";
     private int _value;
+    private int? _given;
     private (int Value, string Names, bool Effects)? _applied;
 
     private string InputName => InputId ?? $"{_id}-input";
@@ -34,7 +35,12 @@ public partial class MotionMagneticSlider
     private string Current => Stops.Length > 0 ? Stops[_value] : "";
     private string Position => (Last == 0 ? 0 : (double)_value / Last).ToString("0.####", CultureInfo.InvariantCulture);
 
-    protected override void OnParametersSet() => _value = Math.Clamp(Value, 0, Last);
+    protected override void OnParametersSet()
+    {
+        // Without a binding, Value is only the starting stop: another render of the parent must not bring it back.
+        _value = Math.Clamp(ValueChanged.HasDelegate || _given != Value ? Value : _value, 0, Last);
+        _given = Value;
+    }
 
     private Task SetAsync(int value)
     {

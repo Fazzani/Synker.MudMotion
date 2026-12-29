@@ -404,6 +404,7 @@ async function checkReducedMotion(browser) {
         await require('./generative.cjs')(browser, origin);
         await require('./focus.cjs')(browser, origin);
         await require('./contrast.cjs')(browser, origin);
+        await require('./regressions.cjs')(browser, origin);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

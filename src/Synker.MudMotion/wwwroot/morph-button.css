@@ -105,9 +105,12 @@
     transition: grid-template-columns var(--shrink) 60ms var(--glide), margin var(--shrink) 60ms var(--glide), opacity 60ms;
 }
 
-.motion-morph-button-label > span { min-width: 0; overflow: hidden; }
-/* The space is inside the clipped words, so that it closes with them. */
-.motion-morph-button-label > span::after { content: ""; display: inline-block; width: 16px; }
+.motion-morph-button-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Padding rather than a spacer after the words, which an ellipsis would drop. It closes with them. */
+.motion-morph-button-label > span { transition: padding var(--shrink) 60ms var(--glide); }
+.motion-morph-button[data-state="idle"] [data-for="idle"] > span,
+.motion-morph-button[data-state="done"] [data-for="done"] > span,
+.motion-morph-button[data-state="error"] [data-for="error"] > span { padding-inline-end: 16px; transition: padding var(--open) var(--glide); }
 .motion-morph-button[data-state="idle"] [data-for="idle"],
 .motion-morph-button[data-state="done"] [data-for="done"],
 .motion-morph-button[data-state="error"] [data-for="error"] {

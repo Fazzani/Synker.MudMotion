@@ -18,6 +18,7 @@
                      ShowProgressIndicator="@(SearchFunc is not null)" Modal="false"
                      AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
                      PopoverClass="@PopoverClasses" ListItemClass="motion-combobox-option"
+                     AdornmentAriaLabel="@(string.IsNullOrWhiteSpace(Label) ? T("Show options", "Afficher les options") : $"{T("Show options", "Afficher les options")} · {Label}")"
                      OpenChanged="OnOpenChanged" ReturnedItemsCountChanged="OnCountChanged" OnKeyDown="OnKeyDown"
                      @attributes="UserAttributes">
         <ItemTemplate Context="item"><span class="motion-combobox-option-text">@Highlight(item)</span></ItemTemplate>

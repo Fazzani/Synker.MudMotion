@@ -90,12 +90,12 @@
     cursor: pointer;
 }
 
-.motion-inline-composer-submit:enabled:hover,
-.motion-inline-composer-submit:enabled:active {
+.motion-inline-composer-submit:not([aria-disabled=true]):hover,
+.motion-inline-composer-submit:not([aria-disabled=true]):active {
     background-color: var(--mud-palette-primary-darken);
 }
 
-.motion-inline-composer-submit:disabled {
+.motion-inline-composer-submit[aria-disabled=true] {
     color: var(--mud-palette-action-disabled);
     background-color: var(--mud-palette-action-disabled-background);
     cursor: default;

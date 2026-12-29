@@ -24,6 +24,23 @@
     visibility: hidden;
 }
 
+/* A still, lighter bar says the same thing without the slide. MudBlazor's own rules need the !important. */
+.motion-combobox:not(.motion-combobox-effects) .motion-combobox-progress .mud-progress-linear-bar {
+    inset: 0;
+    transform: none;
+    opacity: .55;
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-combobox .motion-combobox-progress .mud-progress-linear-bar {
+        inset: 0;
+        transform: none;
+        opacity: .55;
+        animation: none !important;
+    }
+}
+
 .motion-combobox-status {
     position: absolute;
     width: 1px;

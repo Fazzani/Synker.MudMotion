@@ -39,5 +39,11 @@ module.exports = async function checkCatalog(origin) {
     const llms = await fetchText(origin, '/llms.txt');
     assert.match(llms, /^# MudMotion\n\n> /);
     for (const component of catalog.components) assert.ok(llms.includes(component.name), `llms.txt misses ${component.name}`);
+    for (const { name, parameters } of catalog.components) {
+        const entry = llms.split('\n- ').find(text => text.startsWith(`[${name}]`) || text.startsWith(`${name}:`));
+        for (const parameter of parameters.filter(p => p.required)) {
+            assert.ok(entry.includes(`\`${parameter.name}\` (`), `llms.txt misses ${name}.${parameter.name}`);
+        }
+    }
     console.log(`Catalogue : ${catalog.components.length} composants documentés dans components.json et llms.txt.`);
 };

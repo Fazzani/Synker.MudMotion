@@ -5,12 +5,14 @@
 <section id="@Anchor" class="interaction-sample" aria-labelledby="@(_id + "-title")">
     <h2 id="@(_id + "-title")">@Title</h2>
     <p>@Description</p>
-    <div class="interaction-stage">
-        <ErrorBoundary @key="_revision">
-            <ChildContent>@_preview</ChildContent>
-            <ErrorContent>@T("Check the example parameters.", "Vérifiez les paramètres de l’exemple.")</ErrorContent>
-        </ErrorBoundary>
-    </div>
+    <MotionScope Effects="Effects">
+        <div class="interaction-stage">
+            <ErrorBoundary @key="_revision">
+                <ChildContent>@_preview</ChildContent>
+                <ErrorContent>@T("Check the example parameters.", "Vérifiez les paramètres de l’exemple.")</ErrorContent>
+            </ErrorBoundary>
+        </div>
+    </MotionScope>
     @Controls
     <div class="snippet-panel">
         <header>
@@ -57,10 +59,11 @@
             if (_previousSource is null || _code == Generated(_previousSource)) Reset();
             else Merge(_previousSource);
         }
-        else if (_previousEffects != Effects)
+        else if (_previousEffects != Effects && _code == Generated(Source))
         {
-            _code = _code.Replace(Effects ? "Effects=\"false\"" : "Effects=\"true\"", $"Effects=\"{Flag}\"");
-            UpdatePreview();
+            // The scope around the preview applies the switch, so the preview and the values set in it stay.
+            // Only untouched code shows the switch: edited code stays as typed.
+            _code = Source.Replace("@Effects", Flag);
         }
         _previousSource = Source;
         _previousEffects = Effects;
@@ -98,7 +101,7 @@
     {
         try
         {
-            _preview = SnippetRenderer.Parse(_code);
+            _preview = SnippetRenderer.Parse(_code == Source.Replace("@Effects", Flag) ? Source.Replace("@Effects", "true") : _code);
             _error = null;
         }
         catch (XmlException ex)

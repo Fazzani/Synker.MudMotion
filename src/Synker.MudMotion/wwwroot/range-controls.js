@@ -2,6 +2,7 @@
 class MotionRangeControls extends HTMLElement {
     static observedAttributes = ['data-labels'];
     #labels = [];
+    #before = '';
 
     attributeChangedCallback(name, previous, value) {
         this.#labels = JSON.parse(value);
@@ -10,12 +11,17 @@ class MotionRangeControls extends HTMLElement {
     constructor() {
         super();
         this.addEventListener('pointerdown', ({ target }) => {
-            if (target instanceof HTMLInputElement) target.step = 'any';
+            if (!(target instanceof HTMLInputElement)) return;
+            this.#before = target.value;
+            target.step = 'any';
         });
         this.addEventListener('input', ({ target }) => this.#preview(target));
         this.addEventListener('change', ({ target }) => this.#snap(target));
         this.addEventListener('pointerup', ({ target }) => this.#snap(target));
-        this.addEventListener('pointercancel', ({ target }) => this.#snap(target));
+        this.addEventListener('pointercancel', ({ target }) => {
+            if (target.step === 'any') target.value = this.#before;
+            this.#snap(target);
+        });
         this.addEventListener('keydown', ({ target }) => this.#snap(target));
     }
 

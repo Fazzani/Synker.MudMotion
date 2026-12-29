@@ -1,7 +1,7 @@
 @namespace Synker.MudMotion.Playground
 @implements IDisposable
 
-<div class="agent-board" data-effects="@(Effects ? "on" : "off")">
+<div class="agent-board" data-effects="@(Effects && Scope is not { Enabled: false } ? "on" : "off")">
     <div class="agent-header">
         <button type="button" class="agent-toggle" aria-expanded="@(_expanded ? "true" : "false")"
                 @onclick="() => _expanded = !_expanded">

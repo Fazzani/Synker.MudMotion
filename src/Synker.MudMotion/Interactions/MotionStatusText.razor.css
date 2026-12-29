@@ -1,6 +1,7 @@
 .motion-status-text {
     display: block;
     min-inline-size: 0;
+    max-inline-size: 100%;
     block-size: 1lh;
     overflow: hidden;
 }

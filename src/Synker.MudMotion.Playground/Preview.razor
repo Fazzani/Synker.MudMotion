@@ -41,10 +41,11 @@
 </div>
 
 @code {
-    private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath switch { "/" => 0, "/generative" => 2, _ => 1 };
+    private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath.TrimEnd('/').ToLowerInvariant() switch { "" => 0, "/generative" => 2, _ => 1 };
 
-    protected override async Task OnInitializedAsync() =>
-        _dark = await JS.InvokeAsync<bool>("previewPreferences.isDark");
+    [CascadingParameter(Name = "Dark")] private bool Dark { get; set; }
+
+    protected override void OnInitialized() => _dark = Dark;
 
     private async Task ToggleTheme()
     {

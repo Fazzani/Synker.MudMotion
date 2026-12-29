@@ -17,9 +17,20 @@
     <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender: false)" />
 </head>
 <body>
-    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <dialog id="components-reconnect-modal" aria-labelledby="connection-title">
+        <h2 id="connection-title">@T("Connection lost", "Connexion interrompue")</h2>
+        <p data-for="retrying">@T("The page is reconnecting and will resume where you left off.", "La page se reconnecte et reprend là où vous en étiez.")</p>
+        <p data-for="failed">@T("The server isn’t responding. Check your network, then try again.", "Le serveur ne répond pas. Vérifiez votre réseau, puis réessayez.")</p>
+        <p data-for="lost">@T("The session has expired. Reload the page to continue.", "La session a expiré. Rechargez la page pour continuer.")</p>
+        <button type="button"><span data-for="failed">@T("Try again", "Réessayer")</span><span data-for="lost">@T("Reload", "Recharger")</span></button>
+    </dialog>
+    <Routes Dark="@(Context?.Request.Cookies["preview-theme"] != "light")" @rendermode="new InteractiveServerRenderMode(prerender: false)" />
     <script src="@Assets["preferences.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
 </body>
 </html>
+
+@code {
+    [CascadingParameter] private HttpContext? Context { get; set; }
+}

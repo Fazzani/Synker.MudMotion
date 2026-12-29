@@ -9,8 +9,9 @@
         <form @onsubmit="SubmitAsync" @onsubmit:preventDefault @onkeydown="HandleKeyDown">
             <input @ref="_input" aria-label="@Placeholder" placeholder="@Placeholder" autocomplete="off"
                    @bind="_draft" @bind:event="oninput" @onblur="CloseIfEmpty" readonly="@_submitting" />
+            @* Never disabled: a text pasted and sent at once would be refused before the server has seen it. *@
             <button type="submit" class="motion-inline-composer-submit" aria-label="@SubmitLabel" title="@SubmitLabel"
-                    disabled="@(_submitting || string.IsNullOrWhiteSpace(_draft))">↑</button>
+                    aria-disabled="@(_submitting || string.IsNullOrWhiteSpace(_draft) ? "true" : null)">↑</button>
         </form>
     }
     else

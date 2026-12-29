@@ -13,10 +13,9 @@
                    Label="@T("Sidebar width", "Largeur du panneau")" />
     <div class="resizer-example-content">
         <output>@(_collapsed ? T("Collapsed", "Replié") : $"{_width:0} px")</output>
-        <MotionButton Variant="Variant.Text" Effects="Effects" OnClick="() => _collapsed = !_collapsed"
-                      aria-expanded="@(!_collapsed ? "true" : "false")">
-            @(_collapsed ? T("Expand", "Déplier") : T("Collapse", "Replier"))
-        </MotionButton>
+        <MotionIconButton Edge="Edge.Start" Effects="Effects" OnClick="() => _collapsed = !_collapsed" aria-expanded="@(!_collapsed ? "true" : "false")"
+                          Icon="@(_collapsed ? Icons.Material.Outlined.ChevronRight : Icons.Material.Outlined.ChevronLeft)"
+                          Label="@(_collapsed ? T("Expand", "Déplier") : T("Collapse", "Replier"))" />
     </div>
 </div>
 

@@ -2,7 +2,7 @@ namespace Synker.MudMotion.Playground;
 
 public partial class Preview
 {
-    private bool _dark = true;
+    private bool _dark;
 
 #if STORELOCATOR_THEME
     private static bool HasBackOfficeTheme => true;

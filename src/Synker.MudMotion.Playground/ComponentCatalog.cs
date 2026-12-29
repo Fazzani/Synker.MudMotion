@@ -212,7 +212,7 @@ internal static partial class ComponentCatalog
             .AppendLine();
         text.AppendLine("## Catalog").AppendLine();
         text.AppendLine(
-                "- [components.json](https://mudblazor-transition.onrender.com/components.json): every component with its need, trigger, parameters, types and defaults"
+                "- [components.json](https://mudblazor-transition.onrender.com/components.json): every component with its need, trigger, parameters, types and defaults. The lists below leave out optional `…Label` and `…Text` parameters"
             )
             .AppendLine();
         foreach (
@@ -229,8 +229,9 @@ internal static partial class ComponentCatalog
                     : $"[{component.Name}]({component.Demo})";
                 text.AppendLine($"- {link}: {component.Need} Starts on: {component.Trigger}.");
                 var parameters = component.Parameters.Where(p =>
-                    !p.Name.EndsWith("Label", StringComparison.Ordinal)
-                    && !p.Name.EndsWith("Text", StringComparison.Ordinal)
+                    p.Required == true
+                    || !p.Name.EndsWith("Label", StringComparison.Ordinal)
+                        && !p.Name.EndsWith("Text", StringComparison.Ordinal)
                 );
                 text.AppendLine(
                     $"  Parameters: {string.Join(", ", parameters.Select(p => $"`{p.Name}` ({p.Type})"))}."

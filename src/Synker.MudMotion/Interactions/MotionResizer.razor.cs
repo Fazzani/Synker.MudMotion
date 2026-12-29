@@ -49,6 +49,12 @@ public partial class MotionResizer
 
     private Task SetAsync(double value) => Collapsed ? CollapsedChanged.InvokeAsync(false) : ValueChanged.InvokeAsync(Math.Clamp(value, Min, Max));
 
+    private async Task GoToAsync(double limit)
+    {
+        if (Collapsed) await CollapsedChanged.InvokeAsync(false);
+        await ValueChanged.InvokeAsync(limit);
+    }
+
     private Task ResetAsync()
     {
         if (EffectsEnabled && !Collapsed) _resetFrom = Current;
@@ -61,8 +67,8 @@ public partial class MotionResizer
     {
         "ArrowLeft" => StepAsync(RightToLeft, key.ShiftKey),
         "ArrowRight" => StepAsync(!RightToLeft, key.ShiftKey),
-        "Home" => SetAsync(Min),
-        "End" => SetAsync(Max),
+        "Home" => GoToAsync(Min),
+        "End" => GoToAsync(Max),
         "Enter" => ResetAsync(),
         _ => Task.CompletedTask
     };

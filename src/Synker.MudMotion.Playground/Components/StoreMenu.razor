@@ -21,7 +21,7 @@
             {
                 @foreach (var line in Sections.First(section => section.Name == context).Lines)
                 {
-                    <MudCheckBox T="bool" Value="true" Label="@line" />
+                    <MudCheckBox T="bool" Value="@(!_off.Contains(line))" ValueChanged="on => Set(line, on)" Label="@line" />
                 }
             }
         </MotionDrill>
@@ -35,6 +35,9 @@
 
     private string? _section;
     private bool _open;
+    private readonly HashSet<string> _off = [];
+
+    private void Set(string line, bool on) => _ = on ? _off.Remove(line) : _off.Add(line);
 
     // The menu always opens on its first level.
     private void Reset() { if (_open) _section = null; }

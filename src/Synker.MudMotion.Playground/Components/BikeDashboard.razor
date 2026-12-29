@@ -10,7 +10,7 @@
         <header>
             <div>
                 <h3 id="bike-title">@T("June trips", "Trajets en juin")</h3>
-                <output aria-live="polite">@selected.Sum().ToString("N0")</output>
+                <output aria-live="polite">@selected.Sum()</output>
                 <span>@Days[_start] – @Days[_end]</span>
             </div>
             <div role="group" aria-label="@T("Period", "Période")">

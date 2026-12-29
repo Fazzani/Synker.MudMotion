@@ -41,9 +41,10 @@ export function attach(id, events) {
     if (!root || boards.has(id)) return;
     const listeners = new AbortController();
     const on = (name, callback, options) => root.addEventListener(name, callback, { ...options, signal: listeners.signal });
-    const cardOf = target => target.closest('[data-card][draggable=true]');
+    // Dragging a selection starts on a text node.
+    const cardOf = target => (target.closest ? target : target.parentElement)?.closest('[data-card][draggable=true]');
     // A link that cannot be dragged itself lets its card go.
-    const control = target => target.closest('a:not([draggable=false]),button,input,textarea,select,[role=dialog]');
+    const control = target => (target.closest ? target : target.parentElement)?.closest('a:not([draggable=false]),button,input,textarea,select,[role=dialog]');
     let card, target, timer, start, frame, preview, grip, point;
 
     function mark(column) {
@@ -133,7 +134,7 @@ export function attach(id, events) {
     on('drop', e => {
         if (!card) return;
         e.preventDefault();
-        mark(e.target.closest('[data-column]'));
+        mark(columnAt(e.clientX, e.clientY));
         point = { x: e.clientX, y: e.clientY };
         drop();
     });

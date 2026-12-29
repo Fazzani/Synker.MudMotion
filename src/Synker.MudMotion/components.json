@@ -499,7 +499,7 @@
         {
           "name": "Label",
           "type": "string",
-          "description": "What the button does. Also its accessible name, and its tooltip with `IconOnly`.",
+          "description": "What the button does. Also its accessible name and its tooltip.",
           "required": true
         },
         {

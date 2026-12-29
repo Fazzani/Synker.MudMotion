@@ -51,8 +51,9 @@ class MotionMascot extends HTMLElement {
         const box = size * OVERSCAN;
         // Bound the backing buffer even when the editable example requests a huge size.
         canvas.width = canvas.height = Math.min(2048, Math.round(box * Math.min(devicePixelRatio, 2)));
-        canvas.style.width = `${box}px`;
-        canvas.style.top = `${((1 - OVERSCAN) / 2 - RISE) * size}px`;
+        // Relative to the element, which shrinks with a narrow container.
+        canvas.style.width = `${OVERSCAN * 100}%`;
+        canvas.style.top = `${((1 - OVERSCAN) / 2 - RISE) * 100}%`;
         const ctx = canvas.getContext('2d');
         ctx.scale(canvas.width / box, canvas.height / box);
         const value = this.dataset.mascotState;

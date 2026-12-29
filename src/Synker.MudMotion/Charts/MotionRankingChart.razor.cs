@@ -25,6 +25,7 @@ public partial class MotionRankingChart : IAsyncDisposable
     private ElementReference _element;
     private readonly ChartNumbers _numbers = new();
     private RankingRow[] _rows = [];
+    private CancellationTokenSource? _settling;
     private double _magnitude = 1;
     private double _minimum;
     private double _maximum;
@@ -61,6 +62,9 @@ public partial class MotionRankingChart : IAsyncDisposable
         // Reparenting a keyed item during a sort can cancel its CSS transition.
         var previousOrder = _rows.Select((row, index) => (row.Key, index)).ToDictionary(item => item.Key, item => item.index);
         _rows = ranked.OrderBy(row => previousOrder.GetValueOrDefault(row.Key, int.MaxValue)).ToArray();
+        _settling?.Cancel();
+        if (!EffectsEnabled) _rows = ranked;
+        else if (!_rows.SequenceEqual(ranked)) _ = SettleAsync(ranked, (_settling = new()).Token);
 
         _magnitude = ranked.Length == 0 ? 1 : Math.Max(Math.Abs(ranked[0].Value), Math.Abs(ranked[^1].Value));
         if (_magnitude == 0)
@@ -70,6 +74,21 @@ public partial class MotionRankingChart : IAsyncDisposable
 
         _maximum = ranked.Length == 0 ? 0 : Math.Max(0, ranked[0].Value / _magnitude);
         _minimum = ranked.Length == 0 ? 0 : Math.Min(0, ranked[^1].Value / _magnitude);
+    }
+
+    // Assistive technology reads the document order, so it follows the ranks once the 360 ms transition is over.
+    private async Task SettleAsync(RankingRow[] ranked, CancellationToken cancel)
+    {
+        try
+        {
+            await Task.Delay(450, cancel);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        _rows = ranked;
+        StateHasChanged();
     }
 
     private string RowStyle(RankingRow row, int index)
@@ -87,7 +106,11 @@ public partial class MotionRankingChart : IAsyncDisposable
         ? _numbers.ConnectAsync(JS, _element)
         : Task.CompletedTask;
 
-    ValueTask IAsyncDisposable.DisposeAsync() => _numbers.DisposeAsync();
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        _settling?.Cancel();
+        return _numbers.DisposeAsync();
+    }
 
     private sealed record RankingRow((string? Label, int Occurrence) Key, string Label, double Value)
     {

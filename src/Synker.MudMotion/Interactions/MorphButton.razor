@@ -8,7 +8,7 @@
     {
         <span class="motion-morph-button-sizer" data-label="@Label" aria-hidden="true"></span>
     }
-    <button type="@ButtonType.ToString().ToLowerInvariant()" title="@(IconOnly ? Label : null)" @attributes="UserAttributes" aria-label="@Name" class="motion-morph-button"
+    <button type="@ButtonType.ToString().ToLowerInvariant()" title="@Label" @attributes="UserAttributes" aria-label="@Name" class="motion-morph-button"
             disabled="@Disabled" aria-disabled="@(Resting ? null : "true")" aria-busy="@(Busy ? "true" : null)" data-state="@State" data-effects="@(EffectsEnabled ? "on" : "off")"
             @onclick="PressAsync" @onclick:preventDefault="@(!Resting)">
         <span class="motion-morph-button-slot" aria-hidden="true">
@@ -33,7 +33,7 @@
 </span>
 
 @code {
-    /// <summary>What the button does. Also its accessible name, and its tooltip with <see cref="IconOnly"/>.</summary>
+    /// <summary>What the button does. Also its accessible name and its tooltip.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     /// <summary>Announced to assistive technology while the action runs.</summary>
     [Parameter] public string BusyLabel { get; set; } = T("In progress", "En cours");

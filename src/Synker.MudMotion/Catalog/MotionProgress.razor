@@ -19,7 +19,7 @@ else
             <MudProgressLinear Value="_progress" Color="Color" aria-label="@ProgressLabel" />
             <MudAlert @key="_progress" Severity="@(_progress == 100 ? Severity.Success : Severity.Info)"
                       Variant="Variant.Outlined" Class="catalog-alert">
-                @(_progress == 100 ? SuccessMessage : $"{ProgressLabel} : {_progress} %")
+                @(_progress == 100 ? SuccessMessage : T($"{ProgressLabel}: {_progress}%", $"{ProgressLabel} : {_progress} %"))
             </MudAlert>
         </div>
     </div>

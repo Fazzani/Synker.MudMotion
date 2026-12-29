@@ -37,7 +37,7 @@
         }
         @if (!_live)
         {
-            <span>@T("Simulation · Try “bar chart”, “line chart”, “area”, “donut” “ranking”, “compare” or “table”.", "Simulation · Essayez « barres », « courbe », « aire », « anneau » « classement », « comparer » ou « tableau ».")</span>
+            <span>@T("Simulation · Try “bar chart”, “line chart”, “area”, “donut”, “ranking”, “compare” or “table”.", "Simulation · Essayez « barres », « courbe », « aire », « anneau », « classement », « comparer » ou « tableau ».")</span>
         }
     </div>
     @if (_conversation.Prompts.Count > 0)
@@ -65,7 +65,7 @@
                     }
                     else
                     {
-                        @($"{_document.Count} {T("components", "composants")}")
+                        @(_document.Count == 1 ? T("1 component", "1 composant") : $"{_document.Count} {T("components", "composants")}")
                     }
                 </span>
             </header>
@@ -76,7 +76,7 @@
                 </CascadingValue>
                 @if (Busy)
                 {
-                    <MudProgressLinear Color="Color.Tertiary" Indeterminate="true" aria-label="@T("Loading", "Chargement")" />
+                    <MotionProgress Color="Color.Tertiary" Indeterminate="true" ProgressLabel="@T("Loading", "Chargement")" />
                 }
             </div>
         </section>

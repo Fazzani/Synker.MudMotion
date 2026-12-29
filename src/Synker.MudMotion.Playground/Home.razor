@@ -4,7 +4,7 @@
 <PageTitle>@T("Getting started", "Installation") · MudMotion</PageTitle>
 <main class="playbook setup">
     <h1>MudMotion</h1>
-    <p>@T("Add animated interactions to your Blazor app with MudBlazor 9.15 and .NET 10. Components use your theme and respect reduced motion preferences.", "Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.")</p>
+    <p>@T($"Add animated interactions to your Blazor app with MudBlazor {MudVersion} and .NET 10. Components use your theme and respect reduced motion preferences.", $"Ajoutez des interactions animées à votre application Blazor avec MudBlazor {MudVersion} et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.")</p>
     <a class="examples-link" href="interactions">@T("Explore interactions", "Explorer les interactions") <span aria-hidden="true">→</span></a>
 
     <h2>1. @T("Install the library", "Installer la bibliothèque")</h2>
@@ -37,6 +37,8 @@
 </main>
 
 @code {
+    private static readonly string MudVersion = typeof(MudButton).Assembly.GetName().Version!.ToString(3);
+
     private RenderFragment Snippet(string file, string source, string? id = null) => @<div class="setup-code">
         <header>@file</header>
         <pre><code id="@(id ?? file)">@source</code><CopyCodeButton SourceId="@(id ?? file)" /></pre>

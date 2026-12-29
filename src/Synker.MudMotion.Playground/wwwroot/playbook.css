@@ -325,7 +325,6 @@ body:has(.preview-shell)::after {
     padding: .35rem;
 }
 .resizer-example output { font-variant-numeric: tabular-nums; }
-.resizer-example .mud-button { min-width: 0; padding-inline: .35rem; }
 .board-example { --mt-board-column-width: minmax(0, 1fr); }
 #layout-agents .interaction-stage { min-height: 0; }
 #layout-tree .interaction-stage { place-items: stretch; }
@@ -344,3 +343,38 @@ body:has(.preview-shell)::after {
 @media (pointer: coarse) {
     .board-example-card, .tree-example-entry { min-block-size: 44px; }
 }
+
+/* MudBlazor styles this id for the dialog that Blazor builds itself. */
+#components-reconnect-modal {
+    margin: auto;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface) !important;
+    color: var(--mud-palette-text-primary);
+    font-family: var(--mud-typography-default-family);
+}
+#components-reconnect-modal::backdrop { background: rgb(0 0 0 / .5); }
+#components-reconnect-modal h2 { margin: 0 0 .5rem; font-size: 1.125rem; }
+#components-reconnect-modal p { margin: 0; color: var(--mud-palette-text-secondary); line-height: 1.5; }
+#components-reconnect-modal button {
+    min-height: 44px;
+    display: block;
+    margin: 1rem 0 0 !important;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
+    font: inherit;
+    font-weight: 600;
+    text-transform: none;
+    cursor: pointer;
+}
+#components-reconnect-modal button:hover { background: var(--mud-palette-primary-darken); }
+#components-reconnect-modal button:focus-visible { outline: 2px solid var(--mud-palette-text-primary); outline-offset: 2px; }
+#components-reconnect-modal:not([data-state=failed]) [data-for=failed],
+#components-reconnect-modal:not([data-state=lost]) [data-for=lost],
+#components-reconnect-modal:not([data-state=retrying]) [data-for=retrying],
+#components-reconnect-modal:not(:is([data-state=failed], [data-state=lost])) button { display: none; }

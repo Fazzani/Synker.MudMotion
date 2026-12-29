@@ -123,6 +123,11 @@ internal static class SnippetRenderer
             foreach (var attribute in element.Attributes())
             {
                 var name = attribute.Name.ToString();
+                if (name == "aria-label" && type.GetProperty("UserAttributes") is not null)
+                {
+                    parameters[name] = attribute.Value;
+                    continue;
+                }
                 var property = type.GetProperty(name);
                 if (property is null || !property.IsDefined(typeof(ParameterAttribute), true))
                     throw new FormatException(
@@ -175,6 +180,10 @@ internal static class SnippetRenderer
                 parameters[name] = Parameter(property.PropertyType, attribute.Value);
             }
             CheckSize(type, parameters);
+            // Unlike the other native controls, an unbound group returns to Value whenever the example renders again.
+            if (type == typeof(MudRadioGroup<string>))
+                parameters[nameof(MudRadioGroup<string>.ValueChanged)] = EventCallback.Factory.Create<string>(
+                    new object(), value => parameters[nameof(MudRadioGroup<string>.Value)] = value);
             if (element.FirstNode is not null)
             {
                 if (type.GetProperty("ChildContent")?.PropertyType != typeof(RenderFragment))

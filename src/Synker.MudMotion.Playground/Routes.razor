@@ -1,13 +1,18 @@
 @namespace Synker.MudMotion.Playground
 
-<Router AppAssembly="typeof(App).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Preview)" />
-        <FocusOnNavigate RouteData="routeData" Selector="@Target" />
-    </Found>
-</Router>
+<CascadingValue Name="Dark" Value="Dark" IsFixed="true">
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Preview)" />
+            <FocusOnNavigate RouteData="routeData" Selector="@Target" />
+        </Found>
+    </Router>
+</CascadingValue>
 
 @code {
+    /// <summary>Theme saved in the cookie, known before the first render.</summary>
+    [Parameter] public bool Dark { get; set; }
+
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     // A link to a section starts there. The section needs an id made of letters, digits and hyphens.

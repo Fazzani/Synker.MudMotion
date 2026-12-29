@@ -6,6 +6,7 @@ namespace Synker.MudMotion.Playground;
 public partial class AgentActivityExample
 {
     [Parameter] public bool Effects { get; set; } = true;
+    [CascadingParameter] private MotionScope? Scope { get; set; }
 
     private sealed record WorkItem(int Id, string Title, int Minutes, int[] Agents, string[] Messages);
 

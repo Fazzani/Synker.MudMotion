@@ -34,7 +34,7 @@
     }
 
     .motion-progress.mud-progress-indeterminate .mud-progress-linear-bar {
-        animation: none;
+        animation: none !important;
     }
 
     .motion-progress.mud-progress-indeterminate .mud-progress-linear-bar:first-child {

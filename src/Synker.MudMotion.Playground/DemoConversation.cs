@@ -16,8 +16,10 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
     public async Task RunAsync(DemoScenario example, string prompt, AIAgent? agent, GenerativeDocument previous,
         IReadOnlyDictionary<string, Series> data, Action<GenerativeDocument> render, CancellationToken token)
     {
-        if (prompt.Length is < 1 or > 800 || !policy.AllowTurn())
-            throw new FormatException(T("Check the prompt or wait a minute.", "Vérifiez la demande ou attendez une minute."));
+        if (prompt.Length is < 1 or > 800)
+            throw new FormatException(T("Enter 1 to 800 characters.", "Saisissez entre 1 et 800 caractères."));
+        if (!policy.AllowTurn())
+            throw new FormatException(T("Eight requests a minute at most. Wait a moment, then try again.", "Huit demandes par minute au maximum. Patientez un instant, puis réessayez."));
         var continuing = prompts.Count > 0;
         var start = continuing ? previous : catalog.Parse(JsonSerializer.Serialize(new
             { version = "1.0", id = example.Id, components = Array.Empty<object>() }), data);
