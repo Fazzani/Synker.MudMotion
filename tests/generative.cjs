@@ -32,6 +32,16 @@ module.exports = async function checkGenerative(browser, origin) {
     await page.getByText('<img src=x>', { exact: true }).waitFor();
     assert.equal(await page.locator('.gen-result img').count(), 0);
     assert.ok(await existing.evaluate(el => el.isConnected));
+    // A document close to the 24,000-byte limit is applied, and a longer one gets an answer. Ideograms take three bytes.
+    const long = { ...doc, components: [...doc.components, ...Array.from({ length: 21 }, (_, i) =>
+        ({ id: `long-${i}`, type: 'Text', props: { text: 'a'.repeat(1000) } }))] };
+    await editor.fill(JSON.stringify(long));
+    await button('Apply JSON').click();
+    await page.getByText('26 components', { exact: true }).waitFor();
+    await editor.fill('\u6f22'.repeat(24000));
+    await button('Apply JSON').click();
+    await page.getByRole('alert').getByText('Document too large.').waitFor();
+    assert.equal(await page.locator('[data-id^=long-]').count(), 21);
     await button('Business Analytics').click();
     await chart.locator('[data-motion-chart=donut]').waitFor();
     await button('DevOps Assistant').click();

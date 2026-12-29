@@ -97,6 +97,16 @@ async function checkSnippets(page, gallery) {
         await like.locator('.snippet-error:not(:empty)').waitFor();
         assert.ok(await changedComponent.isVisible());
     }
+    // One attribute must not make the server render thousands of elements.
+    for (const [accepted, refused, message] of [
+        ['<MudRating MaxValue="20" />', '<MudRating MaxValue="21" />', '20 étoiles'],
+        ['<MudSlider TickMarks="true" Max="1000" Step="10" />', '<MudSlider TickMarks="true" Max="1000" Step="9" />', '100 graduations']
+    ]) {
+        await input.fill(accepted);
+        await like.locator('.snippet-error:empty').waitFor({ state: 'attached' });
+        await input.fill(refused);
+        await like.locator('.snippet-error').getByText(message).waitFor();
+    }
     await like.getByRole('button', { name: 'Réinitialiser le code' }).click();
     await like.getByRole('button', { name: 'J’aime', exact: true }).waitFor();
     assert.equal(await like.locator('.snippet-error').textContent(), '');

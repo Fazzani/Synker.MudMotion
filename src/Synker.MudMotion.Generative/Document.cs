@@ -84,6 +84,8 @@ public sealed partial class GenerativeCatalog
                 node.Type == "ThinkingStates" && (int)parameters["Step"] is < 0 or > 3 ||
                 node.Type == "MotionProgress" && (double)parameters["Value"] is < 0 or > 100)
                 throw new FormatException("Parameter out of range.");
+            // Rendering would throw on the same text and end the circuit.
+            if (node.Type == "Markdown" && def.Component == typeof(TextBlock)) TextBlock.ToHtml((string)parameters["text"]);
             string? seriesKey = null;
             if (def.Choices)
             {

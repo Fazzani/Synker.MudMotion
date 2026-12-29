@@ -174,6 +174,7 @@ internal static class SnippetRenderer
                 }
                 parameters[name] = Parameter(property.PropertyType, attribute.Value);
             }
+            CheckSize(type, parameters);
             if (element.FirstNode is not null)
             {
                 if (type.GetProperty("ChildContent")?.PropertyType != typeof(RenderFragment))
@@ -197,6 +198,31 @@ internal static class SnippetRenderer
             foreach (var fragment in fragments)
                 b.AddContent(0, fragment);
         };
+    }
+
+    // Each star and each tick mark is an element that the server renders and keeps in memory.
+    private static void CheckSize(Type type, Dictionary<string, object> parameters)
+    {
+        long Number(string name, int fallback) =>
+            parameters.TryGetValue(name, out var value) ? (int)value : fallback;
+        if (type == typeof(MudRating) && Number(nameof(MudRating.MaxValue), 5) is < 1 or > 20)
+            throw new FormatException(
+                T("MaxValue accepts 1 to 20 stars.", "MaxValue accepte de 1 à 20 étoiles.")
+            );
+        if (
+            type != typeof(MudSlider<int>)
+            || parameters.GetValueOrDefault(nameof(MudSlider<int>.TickMarks)) is not true
+        )
+            return;
+        var step = Number(nameof(MudSlider<int>.Step), 1);
+        var range = Number(nameof(MudSlider<int>.Max), 100) - Number(nameof(MudSlider<int>.Min), 0);
+        if (step < 1 || range / step > 100)
+            throw new FormatException(
+                T(
+                    "Use at most 100 tick marks. Increase Step or reduce the range.",
+                    "Limite de 100 graduations dépassée. Augmentez Step ou réduisez l’intervalle."
+                )
+            );
     }
 
     private static object Parameter(Type type, string value)

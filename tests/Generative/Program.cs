@@ -29,6 +29,12 @@ foreach (var invalid in new[]
     Doc(title.Replace("\"id\"", "\"key\"")), Doc(title.Replace("{\"text\":\"Hello\"}", "null")),
     Doc(title).Replace("1.0", "2.0")
 }) Reject(() => catalog.Parse(invalid, data));
+// Markdown that is nested too deeply to render is refused with the document, not while the page renders.
+var markdown = title.Replace("Heading", "Markdown");
+if (catalog.Parse(Doc(markdown.Replace("Hello", "> - **Hello**")), data).Count != 1) throw new Exception("Markdown refused.");
+Reject(() => catalog.Parse(Doc(markdown.Replace("Hello", new string('>', 128) + "x")), data));
+Reject(() => catalog.Apply(catalog.Parse(Doc(markdown), data),
+    """{"op":"update","id":"title","props":{"text":"DEEP"}}""".Replace("DEEP", new string('>', 128)), data));
 Reject(() => catalog.Parse(Doc(chart), new Dictionary<string, Series> { ["api"] = new([double.NaN], ["A"]) }));
 Reject(() => catalog.Apply(initial, """{"op":"remove","id":"absent"}""", data));
 Reject(() => catalog.Apply(initial, """{"op":"update","id":"title","props":{"Style":"red"}}""", data));

@@ -80,9 +80,11 @@ Use the injected catalog to create a validated document before rendering it. Bin
 | AddComponent&lt;T&gt; | Supply an alias and explicitly list required public scalar parameters of type string, bool, int or double. For example, `options.AddComponent<IncidentCard>("IncidentCard", "Title")`. |
 | Playground only | SummaryMetrics reads the selected scenario's figures through a cascading parameter. The compare action toggles a second chart. |
 
-The default limits are 64 components, 8 component levels and 24,000 UTF-8 bytes per document or operation. Configure MaxComponents, MaxDepth and MaxBytes at registration. Identifiers start with an ASCII letter and contain up to 64 letters, digits, dots, underscores or hyphens. Text is limited to 1,024 UTF-16 code units. A series contains 1–128 finite observations with matching nonempty labels. Donut weights must be nonnegative. The validator also enforces unique component IDs, data availability and constraints that JSON Schema alone cannot check.
+The default limits are 64 components, 8 component levels and 24,000 UTF-8 bytes per document or operation. Configure MaxComponents, MaxDepth and MaxBytes at registration. Identifiers start with an ASCII letter and contain up to 64 letters, digits, dots, underscores or hyphens. Text is limited to 1,024 UTF-16 code units. Markdown whose quotes or lists are nested too deeply to render is refused. A series contains 1–128 finite observations with matching nonempty labels. Donut weights must be nonnegative. The validator also enforces unique component IDs, data availability and constraints that JSON Schema alone cannot check.
 
 Identifiers are unique across the full tree. Each sibling list is ordered. A stable document ID, component ID and type preserve Blazor identity during updates and reordering. MotionPresence handles entry and exit. Unknown properties and invalid changes raise FormatException. Handle the error and retain the last valid document. Custom components are trusted code. Audit how they use strings, especially URLs and raw markup. Check authorization and confirm sensitive operations on the server for every callback. A generated label or action name never grants permission. Only include series the current user can access.
+
+If users edit the JSON in a Blazor Server page, raise SignalR's 32 KB message limit. Otherwise a long document drops the connection before validation can answer. The Playground sets `MaximumReceiveMessageSize` to 256 KB with `AddInteractiveServerComponents().AddHubOptions(...)`.
 
 ### Forms and layout
 

@@ -11,7 +11,9 @@ using Synker.MudMotion.Playground;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseStaticWebAssets();
 builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
-builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+// The browser sends an edited field twice: SignalR's 32 KB would drop the connection before the size checks can answer.
+builder.Services.AddRazorComponents().AddInteractiveServerComponents()
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = 256 * 1024);
 builder.Services.AddMudServices();
 builder.Services.AddMudMotionGenerative(options => options
     .AddMudBlazorComponents()

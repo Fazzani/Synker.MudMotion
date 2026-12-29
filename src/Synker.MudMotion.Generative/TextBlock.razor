@@ -11,7 +11,7 @@
         <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="OnClick">@Text</MudButton>
         break;
     case "Markdown":
-        <div class="generative-markdown">@((MarkupString)Markdown.ToHtml(Text, Pipeline))</div>
+        <div class="generative-markdown">@((MarkupString)ToHtml(Text))</div>
         break;
     default:
         <MudText>@Text</MudText>
@@ -28,6 +28,13 @@
 
     // Raw HTML, automatic links, images and arbitrary URLs never enter the rendered document.
     private static readonly Markdig.MarkdownPipeline Pipeline = CreatePipeline();
+
+    /// <summary>Converts Markdown to HTML. Refuses text whose quotes or lists are nested too deeply.</summary>
+    internal static string ToHtml(string text)
+    {
+        try { return Markdown.ToHtml(text, Pipeline); }
+        catch (ArgumentException ex) { throw new FormatException("Markdown nested too deeply.", ex); }
+    }
 
     private static Markdig.MarkdownPipeline CreatePipeline()
     {
