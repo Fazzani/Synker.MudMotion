@@ -60,6 +60,8 @@ module.exports = async function checkAgentActivity(page, touch = false) {
     });
     assert.equal(await field.evaluate(el => { el.focus(); return document.activeElement === el; }), false);
     await activate(toggle);
+    // While the panel is inert the field cannot take focus, and Enter would fold it again.
+    await board.locator('.agent-body:not([inert])').waitFor();
     assert.equal(await field.inputValue(), '  Vérifier la commande  ');
     if (touch) await submit.tap();
     else await field.press('Enter');
