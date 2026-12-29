@@ -4,7 +4,8 @@
 
 <motion-tag-input class="motion-tag-input @Class" data-effects="@(EffectsEnabled ? "on" : "off")"
                   data-value="@string.Join(',', Value)" data-suggestions="@string.Join(',', Suggestions)"
-                  data-limit="@Math.Max(1, MaxTags)" data-remove="@RemoveLabel">
+                  data-limit="@Math.Max(1, MaxTags)" data-remove="@RemoveLabel"
+                  data-full="@T($"Limit of {Math.Max(1, MaxTags)} tags reached. Remove one to add another.", $"Limite de {Math.Max(1, MaxTags)} tags atteinte. Retirez-en un pour continuer.")">
     <label for="@_id">@Label</label>
     <div class="motion-tag-field">
         <div role="list" aria-label="@Label" aria-live="polite"></div>
@@ -15,6 +16,7 @@
     <datalist id="@(_id + "-options")"></datalist>
     <input type="hidden" name="@Name" value="@string.Join(',', Value)" @onchange="Changed" />
     <small id="@(_id + "-hint")">@(Hint ?? T($"Press Enter to add a tag. Up to {Math.Max(1, MaxTags)} tags.", $"Validez chaque tag avec Entrée, {Math.Max(1, MaxTags)} au maximum."))</small>
+    <small class="motion-tag-limit" role="status"></small>
 </motion-tag-input>
 
 @code {

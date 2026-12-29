@@ -66,8 +66,14 @@ class Toaster extends HTMLElement {
         on(this, 'mousedown', e => {
             if (e.target.closest('.toast-more')) e.preventDefault();
         });
-        on(this, 'focusin', () => this.layout());
+        on(this, 'focusin', e => {
+            if (e.relatedTarget && !this.contains(e.relatedTarget)) this.origin = e.relatedTarget;
+            this.focused = e.target.matches(':focus-visible') ? e.target.closest('.toast') : null;
+            this.layout();
+        });
         on(this, 'focusout', () => queueMicrotask(() => {
+            // Still here: the focus left on purpose. A removed message keeps it for the next layout.
+            if (this.contains(this.focused) && !this.focused.matches(':focus-within')) this.focused = null;
             if (this.isConnected && !this.matches(':focus-within')) this.layout();
         }));
         on(this, 'keydown', e => {
@@ -110,12 +116,26 @@ class Toaster extends HTMLElement {
         this.items.clear();
     }
 
+    // A message closed from the keyboard hands the focus to its neighbor, and the last one to where it came from.
+    heir() {
+        const closed = this.focused;
+        if (!closed || this.contains(closed)) return null;
+        this.focused = null;
+        if (document.activeElement !== document.body) return null;
+        const order = [...this.items.keys()].sort((a, b) => this.items.get(a).index - this.items.get(b).index);
+        const at = order.indexOf(closed);
+        const here = node => node.parentNode === this;
+        const next = order.slice(at + 1).find(here) ?? order.slice(0, Math.max(0, at)).findLast(here);
+        return next ? next.querySelector('.toast-close:not([hidden])') ?? next.querySelector('button:enabled') ?? next : this.origin;
+    }
+
     layout() {
         const nodes = [...this.querySelectorAll(':scope > .toast')];
+        const heir = this.heir();
         if (nodes.length <= 1) this.tapped = false;
         if (!nodes.length) this.hover = false;
         if (this.touch && !this.contains(this.touch.node)) this.touch = null;
-        const expanded = nodes.length > 1 && (this.hover || this.tapped || this.matches(':focus-within'));
+        const expanded = nodes.length > 1 && (this.hover || this.tapped || this.matches(':focus-within') || this.contains(heir));
         const toggle = expanded !== this.hasAttribute('data-expanded');
         this.toggleAttribute('data-expanded', expanded);
         if (!expanded || nodes.length <= 3) this.removeAttribute('data-all');
@@ -137,6 +157,7 @@ class Toaster extends HTMLElement {
             const { revision, count } = node.dataset;
             const updated = item.revision !== revision;
             item.box = boxes[i];
+            item.index = i;
             if (this.motion && item.box) {
                 const duplicate = updated && Number(count) > Number(item.count);
                 const delay = toggle ? Math.min(i, 2) * 25 : 0;
@@ -152,6 +173,7 @@ class Toaster extends HTMLElement {
             }
         });
         this.sync();
+        heir?.focus();
     }
 
     move(node, item, duration, delay, updated, duplicate) {

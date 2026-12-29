@@ -23,15 +23,12 @@
         }
     </div>
     <form class="gen-prompt" @onsubmit="Generate" @onsubmit:preventDefault>
-        <input aria-label="@T("Prompt", "Demande")" @bind="_prompt" maxlength="800" required disabled="@Busy" />
-        @if (Busy)
-        {
-            <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="Cancel">@T("Stop", "Arrêter")</MudButton>
-        }
-        else
-        {
-            <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PlayArrow">@T("Generate", "Générer")</MudButton>
-        }
+        <input @ref="_promptInput" aria-label="@T("Prompt", "Demande")" @bind="_prompt" maxlength="800" required readonly="@Busy" />
+        @* One button for both roles: replacing it would drop the focus. *@
+        <MudButton ButtonType="@(Busy ? ButtonType.Button : ButtonType.Submit)" Color="Color.Primary" OnClick="Stop"
+                   Variant="@(Busy ? Variant.Outlined : Variant.Filled)" StartIcon="@(Busy ? null : Icons.Material.Outlined.PlayArrow)">
+            @(Busy ? T("Stop", "Arrêter") : T("Generate", "Générer"))
+        </MudButton>
     </form>
     <div class="gen-mode">
         @if (_agent != null)
@@ -50,7 +47,7 @@
                 <summary>@T("Recent prompts", "Demandes récentes") (@_conversation.Prompts.Count)</summary>
                 <ol>@foreach (var entry in _conversation.Prompts) { <li>@entry</li> }</ol>
             </details>
-            <MudButton Disabled="Busy" OnClick="Restart" Size="Size.Small">@T("New conversation", "Nouvelle conversation")</MudButton>
+            <MudButton Disabled="Busy" OnClick="StartOver" Size="Size.Small">@T("New conversation", "Nouvelle conversation")</MudButton>
         </div>
     }
     @if (_error != null)
@@ -104,6 +101,7 @@
     private CancellationTokenSource? _run;
     private AIAgent? _agent;
     private bool _live;
+    private ElementReference _promptInput;
     private GenerativeDocument? _beforeRun;
     private int _session;
     private DemoConversation _conversation = default!;
@@ -130,6 +128,20 @@
     }
 
     private void Restart() => Select(_example);
+
+    // The button goes away with the history.
+    private async Task StartOver()
+    {
+        Restart();
+        await _promptInput.FocusAsync();
+    }
+
+    // The second click of a double click on Generate must not stop the run it has just started.
+    private void Stop(MouseEventArgs click)
+    {
+        if (Busy && click.Detail < 2) Cancel();
+    }
+
     private void SwitchProvider()
     {
         var prompt = _prompt;

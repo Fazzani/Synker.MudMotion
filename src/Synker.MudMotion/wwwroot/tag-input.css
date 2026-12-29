@@ -19,6 +19,8 @@
 
 .motion-tag-field:focus-within { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
 .motion-tag-field [role=list] { display: contents; }
+/* Kept in the page while empty, so that screen readers announce the first message. */
+.motion-tag-limit:empty { position: absolute; }
 .motion-tag-input small { color: var(--mud-palette-text-secondary); }
 
 .motion-tag-field input {

@@ -402,6 +402,7 @@ async function checkReducedMotion(browser) {
         await require('./interactions.cjs')(page);
         await checkReducedMotion(browser);
         await require('./generative.cjs')(browser, origin);
+        await require('./focus.cjs')(browser, origin);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

@@ -26,6 +26,7 @@
 @import './drill.css';
 @import './highlight.css';
 @import './magnetic-slider.css';
+@import './forced-colors.css';
 
 .mt-reveal {
     display: block;

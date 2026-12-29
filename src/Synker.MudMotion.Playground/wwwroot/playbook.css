@@ -84,7 +84,17 @@ body:has(.preview-shell)::after {
 .language-picker .catalog-tabs .mud-tab { padding-inline: .75rem; }
 .theme-toggle { display: inline-flex; }
 .github-link:hover { background: var(--mud-palette-action-default-hover); }
-.github-link:focus-visible { outline: 2px solid var(--mud-palette-primary); }
+/* MudBlazor removes the outline and leaves a faint tint. Components with their own ring keep it: :where() stays below them. */
+:where(.preview-shell) :is(a, button):focus-visible,
+:where(.preview-shell) :where([role="button"], [tabindex="0"]):focus-visible,
+.preview-shell :is(.mud-switch, .mud-checkbox, .mud-radio):has(input:focus-visible) {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+.preview-shell :is(.mud-switch, .mud-checkbox, .mud-radio) { border-radius: 8px; }
+.preview-shell :is(h1, #content, #charts, .effect-grid, .interaction-sample)[tabindex="-1"]:focus { outline: none; }
+.skip-link { position: absolute; z-index: 2; inset-block-start: .5rem; inset-inline-start: 1rem; padding: .6rem 1rem; background: var(--mud-palette-surface); border-radius: var(--mud-default-borderradius); }
+.skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
 @media (max-width: 30rem) {
     .preview-actions { gap: 0; }
     .motion-preview-controls .language-picker .catalog-tabs .mud-tab { padding-inline: .5rem; }
@@ -115,7 +125,6 @@ body:has(.preview-shell)::after {
 .jump-links a:hover, .examples-link:hover { text-decoration: underline; }
 .playbook { padding-block: 1.75rem 4rem; color: var(--mud-palette-text-primary); }
 .playbook h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.playbook h1[tabindex="-1"]:focus { outline: none; }
 .playbook h2 { font-size: 1.2rem; font-weight: 650; line-height: 1.4; }
 .playbook > p, .interaction-sample > p { line-height: 1.5; color: var(--mud-palette-text-secondary); }
 .playbook > p { margin-block: .6rem; }

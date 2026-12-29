@@ -41,7 +41,7 @@
         </div>
     </div>
     <footer class="effect-controls">
-        <MudButton Variant="Variant.Outlined" Disabled="_verifying" OnClick="Verify">
+        <MudButton Variant="Variant.Outlined" aria-disabled="@(_verifying ? "true" : null)" OnClick="Verify">
             @(_verified ? RepeatLabel : ButtonLabel)
         </MudButton>
     </footer>

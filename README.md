@@ -55,7 +55,7 @@ Add a switch to an interactive page to toggle the sliding tab indicator.
 }
 ```
 
-`ValueChanged` receives the updated string array. Tags are unique ignoring case. `MaxTags` and `MaxLength` default to 10 and 30. Use `AddLabel`, `RemoveLabel` and `Hint` to customize the instructions, `Class` for styling and `Effects="false"` to disable transitions.
+`ValueChanged` receives the updated string array. Tags are unique ignoring case. `MaxTags` and `MaxLength` default to 10 and 30. At the limit, a status message says so and the field keeps the focus, so Backspace still removes the last tag. Use `AddLabel`, `RemoveLabel` and `Hint` to customize the instructions, `Class` for styling and `Effects="false"` to disable transitions.
 
 In static SSR, load the same CSS and JavaScript as above. `Name` submits a comma-separated form field. After the custom element is ready, set its `value` and `dataset.suggestions` to comma-separated strings. Call `commit()` before reading the form programmatically to include pending text.
 

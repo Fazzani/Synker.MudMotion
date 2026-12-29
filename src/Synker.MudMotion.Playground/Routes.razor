@@ -3,6 +3,14 @@
 <Router AppAssembly="typeof(App).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Preview)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        <FocusOnNavigate RouteData="routeData" Selector="@Target" />
     </Found>
 </Router>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    // A link to a section starts there. The section needs an id made of letters, digits and hyphens.
+    private string Target => new Uri(Navigation.Uri).Fragment is { Length: > 1 } hash
+        && System.Text.RegularExpressions.Regex.IsMatch(hash, "^#[A-Za-z][A-Za-z0-9-]*$") ? hash : "h1";
+}

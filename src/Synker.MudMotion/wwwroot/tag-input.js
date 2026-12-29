@@ -129,8 +129,14 @@ class MotionTagInput extends HTMLElement {
 
     #refresh() {
         this.#field.value = this.value;
-        this.#input.disabled = this.#tags.length >= Number(this.dataset.limit);
-        this.#add.disabled = this.#input.disabled || !this.#input.value.trim();
+        // A disabled field would lose the focus, and Backspace with it.
+        const full = this.#tags.length >= Number(this.dataset.limit);
+        this.#input.readOnly = full;
+        this.#input.ariaDisabled = full ? 'true' : null;
+        const status = this.querySelector('.motion-tag-limit');
+        const message = full ? this.dataset.full : '';
+        if (status.textContent !== message) status.textContent = message;
+        this.#add.disabled = full || !this.#input.value.trim();
         const selected = new Set(this.#tags.map(tag => tag.toLowerCase()));
         const choices = (this.dataset.suggestions || '').split(',').map(tag => tag.trim())
             .filter(tag => tag && !selected.has(tag.toLowerCase()));

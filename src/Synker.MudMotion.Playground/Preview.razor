@@ -16,6 +16,7 @@
 }
 
 <div class="preview-shell" data-theme="@(_dark ? "dark" : "light")">
+    <a class="skip-link" href="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0])#content">@T("Skip to content", "Aller au contenu")</a>
     <div class="motion-preview-controls">
         <nav aria-label="@T("Main navigation", "Navigation principale")">
             <MotionTabs FirstTab="@T("Home", "Accueil")" SecondTab="Interactions" ThirdTab="Generative UI" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
@@ -35,7 +36,7 @@
             </a>
         </div>
     </div>
-    @Body
+    <div id="content">@Body</div>
     <footer class="preview-footer">© @DateTime.UtcNow.Year Synker</footer>
 </div>
 
