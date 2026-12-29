@@ -90,7 +90,7 @@ public partial class MotionDrill<TValue>
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
         _revision++;
-        await _module.InvokeAsync(JS, "dispose", _id);
+        await _module.ReleaseAsync(JS, "dispose", _id);
         await _module.DisposeAsync();
         _back?.Dispose();
     }

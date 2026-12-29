@@ -45,6 +45,7 @@ jobs:
         run: |
           dotnet run --project tests/Generative -c Release
           dotnet build tools/Generative.Mcp -c Release
+          dotnet build tests/Ssr -c Release
       - name: Tester le viewer publié avec Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
@@ -55,6 +56,7 @@ jobs:
           curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$MOTION_LAB_URL" -o /dev/null
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$GITHUB_WORKSPACE/tests/playbook.cjs"
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$GITHUB_WORKSPACE/tests/generative-agent.cjs" "$RUNNER_TEMP/viewer"
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$GITHUB_WORKSPACE/tests/ssr.cjs"
       - name: Archiver le viewer et calculer les empreintes
         run: |
           cd "$RUNNER_TEMP/viewer"

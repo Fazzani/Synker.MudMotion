@@ -196,8 +196,8 @@ With `OnClick`, your application controls `Count`. Increment `ArrivalVersion` on
 Replace `Items` to refresh an open list: focus stays in the field. When the parent sets `Value`, including `null`, the text follows. `ValueChanged` doesn't delay the text, so it can load the next list. With `AllowFreeText`, a name typed by hand is kept: string items receive it in `Value`, other types read it through `@bind-Text`. For a server source, set `SearchFunc`: the component waits `DebounceMs` after the last keystroke and cancels the previous search token. The list renders in `MudPopoverProvider`, so style it with `PopoverClass`.
 
 ```razor
-<MotionCombobox T="string" Label="Azure DevOps project" Items="projects" Value="project" ValueChanged="SelectProject" />
-<MotionCombobox T="string" Label="Repository" Items="repositories" Loading="loading" AllowFreeText="true"
+<MotionCombobox TItem="string" Label="Azure DevOps project" Items="projects" Value="project" ValueChanged="SelectProject" />
+<MotionCombobox TItem="string" Label="Repository" Items="repositories" Loading="loading" AllowFreeText="true"
                 @bind-Value="repository" />
 
 @code {
@@ -363,6 +363,13 @@ node tests/playbook.cjs
 ```
 
 The tests cover all editable examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile. They also fail when a public component has no `[MotionCatalog]` attribute, when a parameter has no `///` summary, or when the committed `src/Synker.MudMotion/components.json` is out of date. To refresh that file after changing a component, run the tests with `$env:CATALOG_WRITE = '1'` and commit it.
+
+The Playground turns prerendering off. A second host covers static server rendering and enhanced navigation. It starts by itself:
+
+```powershell
+dotnet build tests/Ssr -c Release
+node tests/ssr.cjs
+```
 
 ### Releases and hosting
 

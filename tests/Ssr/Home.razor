@@ -1,0 +1,16 @@
+@page "/"
+
+<h1>Step @Step</h1>
+<a href="/?step=@(Step + 1)">Next step</a>
+<a href="/?step=@(Step + 1)&tags=Mobile">Other tags</a>
+<MotionTagInput Value="@((Tags ?? "Blazor").Split(','))" Suggestions="@(["Design", "Mobile", "Web"])" Name="tags" />
+<MotionMagneticSlider Label="Spiciness" Stops="@(["Mild", "Medium", "Hot"])" />
+<MotionMorph Label="Search" TriggerLabel="Search" Shortcut="K">
+    <Trigger>Search</Trigger>
+    <ChildContent>Panel</ChildContent>
+</MotionMorph>
+
+@code {
+    [SupplyParameterFromQuery] public int Step { get; set; }
+    [SupplyParameterFromQuery] public string? Tags { get; set; }
+}

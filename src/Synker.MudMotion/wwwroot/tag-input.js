@@ -48,13 +48,21 @@ class MotionTagInput extends HTMLElement {
             this.#input.form?.addEventListener('reset', event => queueMicrotask(() => {
                 if (!event.defaultPrevented) this.value = this.dataset.value;
             }), options);
+            // Enhanced navigation merges the server HTML, which has neither the chips nor the suggestions.
+            window.Blazor?.addEventListener?.('enhancedload', this.#restore);
         });
     }
 
     disconnectedCallback() {
         this.#events?.abort();
         this.#events = null;
+        window.Blazor?.removeEventListener?.('enhancedload', this.#restore);
     }
+
+    #restore = () => {
+        if (this.#list.querySelectorAll('[data-state=visible]').length !== this.#tags.length) this.#draw(this.#tags);
+        this.#refresh();
+    };
 
     attributeChangedCallback(name, before, after) {
         if (!this.#input || before === after) return;
@@ -67,9 +75,7 @@ class MotionTagInput extends HTMLElement {
     set value(text) {
         if (!this.#input) { this.dataset.value = text || ''; return; }
         this.#input.value = '';
-        this.#tags = [];
-        this.#list.replaceChildren();
-        for (const tag of (text || '').split(',')) this.#append(tag.trim(), false);
+        this.#draw((text || '').split(','));
         this.#refresh();
     }
 
@@ -81,6 +87,12 @@ class MotionTagInput extends HTMLElement {
         for (const tag of text.split(',')) this.#append(tag.trim().replace(/\s+/g, ' '), true);
         this.#refresh();
         if (previous !== this.value) this.#field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    #draw(tags) {
+        this.#tags = [];
+        this.#list.replaceChildren();
+        for (const tag of tags) this.#append(tag.trim(), false);
     }
 
     #append(tag, animate) {

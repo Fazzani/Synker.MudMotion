@@ -20,6 +20,10 @@ internal sealed class MotionModule(string file) : IAsyncDisposable
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException) { }
     }
 
+    /// <summary>Undoes earlier calls. Without one, as in static or prerendered pages, JavaScript is unavailable and there is nothing to undo.</summary>
+    public Task ReleaseAsync(IJSRuntime js, string method, params object?[] args) =>
+        _load is null ? Task.CompletedTask : InvokeAsync(js, method, args);
+
     public async ValueTask DisposeAsync()
     {
         _disposed = true;

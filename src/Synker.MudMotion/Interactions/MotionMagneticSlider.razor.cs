@@ -56,7 +56,7 @@ public partial class MotionMagneticSlider
 
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        await _module.InvokeAsync(JS, "dispose", _id);
+        await _module.ReleaseAsync(JS, "dispose", _id);
         await _module.DisposeAsync();
     }
 }

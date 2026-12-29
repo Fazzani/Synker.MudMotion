@@ -87,8 +87,8 @@ public partial class MotionMorph
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
         _revision++;
-        if (_dismissal is not null || Shortcut is not null) await _module.InvokeAsync(JS, "dispose", _id);
-        if (Shortcut is not null) await _module.InvokeAsync(JS, "release", _id);
+        if (_dismissal is not null || Shortcut is not null) await _module.ReleaseAsync(JS, "dispose", _id);
+        if (Shortcut is not null) await _module.ReleaseAsync(JS, "release", _id);
         _dismissal?.Dispose();
         await _module.DisposeAsync();
     }
