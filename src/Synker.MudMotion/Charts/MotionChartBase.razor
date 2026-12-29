@@ -42,7 +42,7 @@
                 <strong>
                     <small>Total</small>
                     <span class="motion-chart-number" data-value="@sum.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                        <span class="motion-chart-number__exact">@sum.ToString("G6")</span>
+                        <span class="motion-chart-number__exact">@sum.ToString(Math.Abs(sum) is >= 1e5 and < 1e9 ? "0" : "G6")</span>
                         <span class="motion-chart-number__animated" aria-hidden="true"></span>
                     </span>
                 </strong>

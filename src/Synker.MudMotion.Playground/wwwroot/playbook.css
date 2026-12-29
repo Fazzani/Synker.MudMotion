@@ -84,6 +84,8 @@ body:has(.preview-shell)::after {
 .language-picker .catalog-tabs .mud-tab { padding-inline: .75rem; }
 .theme-toggle { display: inline-flex; }
 .github-link:hover { background: var(--mud-palette-action-default-hover); }
+/* MudBlazor draws hints at 42% of the text color. */
+.preview-shell .mud-input > input.mud-input-root::placeholder { color: var(--mud-palette-text-secondary); opacity: 1; }
 /* MudBlazor removes the outline and leaves a faint tint. Components with their own ring keep it: :where() stays below them. */
 :where(.preview-shell) :is(a, button):focus-visible,
 :where(.preview-shell) :where([role="button"], [tabindex="0"]):focus-visible,
@@ -150,10 +152,10 @@ body:has(.preview-shell)::after {
 }
 .interaction-sample > p { font-size: .94rem; min-height: 3em; }
 #charts {
-    --mud-palette-primary: #527697;
+    --mud-palette-primary: #466a8b;
     --mud-palette-secondary: #bd8292;
     --mud-palette-info: #528273;
-    --mud-palette-success: #8276a2;
+    --mud-palette-success: #6f638f;
     margin-block: 3rem 1rem;
     scroll-margin-top: 1rem;
 }

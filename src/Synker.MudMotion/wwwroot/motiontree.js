@@ -86,9 +86,12 @@ export function attach(id, events) {
     }
 
     function keyboard(event) {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || drag || pending) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
         const button = event.target;
         if (!button.matches('a,button') || button.closest('.motion-tree') !== root) return;
+        // Alt + Left is also the browser's Back: keep it even while a move is on its way.
+        if (event.altKey && event.key.startsWith('Arrow')) event.preventDefault();
+        if (drag || pending) return;
         if (!event.altKey) {
             if (!button.matches('.motion-tree-toggle') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
             event.preventDefault();
@@ -104,8 +107,6 @@ export function attach(id, events) {
             ArrowRight: previous && { parent: key(previous), before: null },
             ArrowLeft: owner && { parent: key(parent(owner)), before: key(owner.nextElementSibling) }
         }[event.key];
-        if (target === undefined) return;
-        event.preventDefault();
         if (target) requestMove(node, target, controls(node).indexOf(button));
     }
 

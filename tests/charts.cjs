@@ -61,6 +61,30 @@ module.exports = async function checkCharts(page, reduced = false) {
         await button('Semaine 1').click();
         await dashboard.locator('[data-start="0"]').waitFor();
     }
+    // Dates and values are never cut: when they don't fit, some are left out.
+    await range.locator('input').last().press('End');
+    await dashboard.locator('[data-start="0"][data-end="13"]').waitFor();
+    const cramped = () => dashboard.locator('.bike-series .motion-chart-labels').evaluate(labels => {
+        const boxes = [...labels.children].filter(el => getComputedStyle(el).visibility === 'visible').map(el => {
+            // Blocks fill their column: only the text itself tells whether two labels touch.
+            const rects = [];
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                const text = document.createRange();
+                text.selectNodeContents(walker.currentNode);
+                if (walker.currentNode.parentElement.offsetWidth > 1) rects.push(...text.getClientRects());
+            }
+            const box = { left: Math.min(...rects.map(r => r.left)), right: Math.max(...rects.map(r => r.right)) };
+            return { box, lines: el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight) };
+        });
+        const edge = labels.getBoundingClientRect();
+        return boxes.length < 2 || boxes.some(({ box, lines }, i) => lines > 2.6 || box.left < edge.left - 1 || box.right > edge.right + 1 ||
+            i > 0 && box.left < boxes[i - 1].box.right + 2);
+    });
+    await page.waitForTimeout(500);
+    assert.equal(await cramped(), false, 'Labels are cut or touch each other');
+    await button('Semaine 1').press('Enter');
+    await dashboard.locator('[data-start="0"][data-end="6"]').waitFor();
     for (const [label, kind] of [['Barres', 'bar'], ['Courbe', 'line'], ['Aire', 'area']]) {
         await button(label).click();
         await dashboard.locator(`[data-motion-chart="${kind}"]`).waitFor();
@@ -121,6 +145,13 @@ module.exports = async function checkCharts(page, reduced = false) {
         assert.equal(await line.locator('.motion-chart-point').count(), 3);
         await line.getByRole('button', { name: 'Réinitialiser le code' }).click();
         await line.getByRole('button', { name: 'Masquer', exact: true }).click();
+        const donut = charts.locator('#chart-donut');
+        await donut.getByRole('button', { name: 'Code', exact: true }).click();
+        await donut.locator('textarea').fill(`<MotionDonutChart Label="Test" Values="@([1234567, 2345678])" Labels='@(["A", "B"])' />`);
+        await donut.locator('[role=img][aria-label*="B 2345678"]').waitFor();
+        assert.equal(await donut.locator('.motion-chart-ring .motion-chart-number__exact').textContent(), '3580245');
+        await donut.getByRole('button', { name: 'Réinitialiser le code' }).click();
+        await donut.getByRole('button', { name: 'Masquer', exact: true }).click();
     }
     console.log('Graphiques, sélection de période, classement et apparition au défilement vérifiés.');
 };

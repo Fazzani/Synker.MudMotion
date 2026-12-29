@@ -82,7 +82,7 @@ Open [Buttons and forms](https://mudblazor-transition.onrender.com/interactions#
 </ShimmerText>
 ```
 
-The preview accepts components from the catalog, literal parameter values, and selected MudBlazor tags. If an edit fails, the last valid preview stays visible. Edits last until you leave or reload the page. To add C# event handlers or `@bind` expressions, copy the snippet into your Razor project.
+The preview accepts components from the catalog, literal parameter values, and selected MudBlazor tags. If an edit fails, the last valid preview stays visible. Edits last until you leave or reload the page, and the controls beside an example only change their own parameter. To add C# event handlers or `@bind` expressions, copy the snippet into your Razor project.
 
 The site opens in English. Choose **FR** for French or use the sun and moon button to change the theme. Your browser remembers both settings.
 

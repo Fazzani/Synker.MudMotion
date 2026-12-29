@@ -69,6 +69,17 @@ module.exports = async function checkActions(page, reduced = false) {
     for (const value of ['MascotState.Success', 'MascotShape.Star', 'MascotTexture.Plastic', 'Color.Primary', 'Size="160"']) {
         assert.ok(code.includes(value));
     }
+    // A control changes its own attribute and leaves the rest of the edited code alone.
+    const editor = poses.locator('textarea');
+    await editor.fill(code + '\n<LikeButton>Mon ajout</LikeButton>');
+    await poses.getByRole('button', { name: 'Mon ajout' }).waitFor();
+    await selectState.click();
+    await page.locator('.mud-popover-open').getByText('Erreur', { exact: true }).click();
+    await poses.locator('[data-mascot-state=error]').waitFor();
+    assert.equal(await poses.getByRole('button', { name: 'Mon ajout' }).count(), 1, 'The edited code was replaced');
+    assert.match(await editor.inputValue(), /MascotState\.Error[^]*Mon ajout/);
+    await poses.getByRole('button', { name: 'Réinitialiser le code' }).click();
+    await poses.getByRole('button', { name: 'Mon ajout' }).waitFor({ state: 'detached' });
     await poses.getByRole('button', { name: 'Masquer', exact: true }).click();
     await selectState.click();
     await page.locator('.mud-popover-open').getByText('Au travail', { exact: true }).click();

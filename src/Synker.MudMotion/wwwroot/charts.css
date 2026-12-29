@@ -23,6 +23,15 @@
     overflow-wrap: anywhere;
 }
 
+/* chart-tip.js keeps one label out of data-step when they don't all fit. Without it, they wrap. */
+.motion-chart-labels[data-step] { overflow-wrap: normal; justify-items: center; }
+.motion-chart-labels[data-step] > div { min-width: 100%; }
+.motion-chart-labels[data-step] > [data-skipped] { visibility: hidden; }
+.motion-chart-labels[data-measuring] { grid-auto-columns: min-content; }
+.motion-chart-labels[data-measuring] > div { min-width: 0; }
+.motion-chart-labels[data-measuring] .motion-chart-number__animated { display: none; }
+.motion-chart-labels[data-measuring] .motion-chart-number__exact { position: static; width: auto; height: auto; }
+
 .motion-chart-labels span { color: var(--mud-palette-text-secondary); }
 /* Names only: the spans inside the number hide themselves in chart-controls.css. */
 .motion-chart-labels > div > span { display: block; }

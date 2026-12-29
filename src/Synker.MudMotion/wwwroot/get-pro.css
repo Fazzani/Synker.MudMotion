@@ -15,6 +15,8 @@
 }
 
 .mud-button-root.motion-pro:enabled:is(:hover, :focus-visible) { background: var(--pro-base); }
+/* The dark base stays, so the disabled color of the theme would vanish on it. */
+.mud-button-root.motion-pro:disabled { color: #ffffffa8 !important; }
 .motion-pro .mud-button-label { position: static; }
 .motion-pro-text { position: relative; text-shadow: 0 1px 5px #000; }
 .motion-pro .motion-pro-light, .motion-pro-flash {

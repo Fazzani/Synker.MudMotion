@@ -101,6 +101,13 @@ module.exports = async function checkLayouts(page, touch = false) {
         assert.equal(await tree.getByRole('list', { name: 'Préparation', exact: true }).getByRole('link').first().textContent(), 'Croquis');
         assert.equal(await sketch.evaluate(el => el === document.activeElement), true);
 
+        // Alt + Left is also the browser's Back: it stays intercepted while the server answers the first press.
+        assert.deepEqual(await sketch.evaluate(el => [1, 2].map(() => {
+            const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true });
+            el.dispatchEvent(event);
+            return event.defaultPrevented;
+        })), [true, true]);
+
         await toggle.press('Space');
         await swap.getByText('Gare centrale', { exact: true }).waitFor();
         const back = swap.getByRole('button', { name: 'Afficher le résumé' });

@@ -33,6 +33,7 @@ class MotionTagInput extends HTMLElement {
             }, options);
             this.#input.addEventListener('input', event => {
                 this.#add.disabled = !this.#input.value.trim();
+                this.#tell('');
                 if (event.inputType === 'insertReplacementText' || event.inputType == null) this.commit();
             }, options);
             this.#input.addEventListener('blur', event => {
@@ -83,8 +84,11 @@ class MotionTagInput extends HTMLElement {
         const previous = this.value;
         const text = this.#input.value;
         if (!text) return;
-        this.#input.value = '';
-        for (const tag of text.split(',')) this.#append(tag.trim().replace(/\s+/g, ' '), true);
+        // The limit is per tag, so the field itself takes a whole pasted list. What is too long stays there.
+        const limit = Number(this.dataset.maxLength);
+        const entered = text.split(',').map(tag => tag.trim().replace(/\s+/g, ' '));
+        for (const tag of entered) if (tag.length <= limit) this.#append(tag, true);
+        this.#input.value = this.#full ? '' : entered.filter(tag => tag.length > limit).join(', ');
         this.#refresh();
         if (previous !== this.value) this.#field.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -97,7 +101,7 @@ class MotionTagInput extends HTMLElement {
 
     #append(tag, animate) {
         if (!tag || this.#tags.some(t => t.toLowerCase() === tag.toLowerCase())) return;
-        if (animate && (this.#tags.length >= Number(this.dataset.limit) || tag.length > this.#input.maxLength)) return;
+        if (animate && this.#full) return;
         this.#tags.push(tag);
         const row = document.createElement('span');
         row.className = 'motion-tag-chip motion-presence';
@@ -127,15 +131,20 @@ class MotionTagInput extends HTMLElement {
         this.#field.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
+    get #full() { return this.#tags.length >= Number(this.dataset.limit); }
+
+    #tell(message) {
+        const status = this.querySelector('.motion-tag-limit');
+        if (status.textContent !== message) status.textContent = message;
+    }
+
     #refresh() {
         this.#field.value = this.value;
         // A disabled field would lose the focus, and Backspace with it.
-        const full = this.#tags.length >= Number(this.dataset.limit);
+        const full = this.#full;
         this.#input.readOnly = full;
         this.#input.ariaDisabled = full ? 'true' : null;
-        const status = this.querySelector('.motion-tag-limit');
-        const message = full ? this.dataset.full : '';
-        if (status.textContent !== message) status.textContent = message;
+        this.#tell(full ? this.dataset.full : this.#input.value.length > Number(this.dataset.maxLength) ? this.dataset.long : '');
         this.#add.disabled = full || !this.#input.value.trim();
         const selected = new Set(this.#tags.map(tag => tag.toLowerCase()));
         const choices = (this.dataset.suggestions || '').split(',').map(tag => tag.trim())

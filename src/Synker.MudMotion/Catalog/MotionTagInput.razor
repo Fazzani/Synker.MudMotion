@@ -5,11 +5,13 @@
 <motion-tag-input class="motion-tag-input @Class" data-effects="@(EffectsEnabled ? "on" : "off")"
                   data-value="@string.Join(',', Value)" data-suggestions="@string.Join(',', Suggestions)"
                   data-limit="@Math.Max(1, MaxTags)" data-remove="@RemoveLabel"
+                  data-max-length="@Math.Max(1, MaxLength)"
+                  data-long="@T($"A tag takes up to {Math.Max(1, MaxLength)} characters.", $"Un tag compte {Math.Max(1, MaxLength)} caractères au maximum.")"
                   data-full="@T($"Limit of {Math.Max(1, MaxTags)} tags reached. Remove one to add another.", $"Limite de {Math.Max(1, MaxTags)} tags atteinte. Retirez-en un pour continuer.")">
     <label for="@_id">@Label</label>
     <div class="motion-tag-field">
         <div role="list" aria-label="@Label" aria-live="polite"></div>
-        <input id="@_id" list="@(_id + "-options")" maxlength="@Math.Max(1, MaxLength)"
+        <input id="@_id" list="@(_id + "-options")"
                autocomplete="off" enterkeyhint="done" aria-describedby="@(_id + "-hint")" />
         <button type="button" aria-label="@AddLabel" disabled>+</button>
     </div>

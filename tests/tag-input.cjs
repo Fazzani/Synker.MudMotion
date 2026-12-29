@@ -10,6 +10,17 @@ module.exports = async function checkTags(page, mobile = false) {
     await input.scrollIntoViewIfNeeded();
     assert.equal(await value(), 'Blazor');
     assert.deepEqual(await choices(), ['Design', 'Mobile', 'Web']);
+    // The limit applies to each tag, not to a pasted list. A tag that is too long stays in the field.
+    await input.fill('Kubernetes,Observability,Terraform');
+    await input.press('Enter');
+    assert.equal(await value(), 'Blazor,Kubernetes,Observability,Terraform');
+    await input.fill('x'.repeat(31));
+    await input.press('Enter');
+    assert.equal(await input.inputValue(), 'x'.repeat(31));
+    assert.match(await tags.getByRole('status').textContent(), /30/);
+    await input.fill('');
+    assert.equal(await tags.getByRole('status').textContent(), '');
+    for (let i = 0; i < 3; i++) await input.press('Backspace');
     await input.fill('blazor');
     await input.press('Enter');
     assert.equal(await value(), 'Blazor');
