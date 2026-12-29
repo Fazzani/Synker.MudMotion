@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Synker.MudMotion.Generative;
 using static Synker.MudMotion.MotionLanguage;
 using static Synker.MudMotion.Playground.SummaryMetrics;
@@ -42,19 +43,38 @@ internal record DemoScenario(string Id, string Name, string Prompt, string Title
         ];
     }
 
+    private static readonly (string Kind, string Words)[] Charts =
+    [
+        ("MotionBarChart", "bars?|barres?|bâtons?"), ("MotionDonutChart", "donuts?|anneaux?"), ("MotionAreaChart", "areas?|aires?"),
+        ("MotionLineChart", "lines?|courbes?"), ("MotionRankingChart", "rankings?|classements?")
+    ];
+
+    // Whole words only: “partenaire” is not “aire”.
+    public static bool Mentions(string prompt, string words) =>
+        Regex.IsMatch(prompt, $@"\b(?:{words})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    public static string? RequestedChart(string prompt) => Charts.FirstOrDefault(chart => Mentions(prompt, chart.Words)).Kind;
+
+    // Last week, drawn like the chart it is compared with.
+    public object Comparison(string? chart) => new
+    {
+        id = "prior", type = Charts.Any(known => known.Kind == chart) ? chart : Chart,
+        props = new { Label = T("Last week · ", "Semaine précédente · ") + Label, Color = "Primary" },
+        data = new { Values = "previous", Labels = "previous" }
+    };
+
+    public static string CompareLabel(bool shown) => shown
+        ? T("Hide comparison", "Masquer la comparaison") : T("Compare with last week", "Comparer à la semaine précédente");
+
     public object[] Components(string prompt)
     {
-        var chart = Chart;
-        string[][] keywords = [["bar", "bâton"], ["donut", "anneau"], ["area", "aire"], ["line chart", "courbe"], ["ranking", "classement"]];
-        string[] kinds = ["MotionBarChart", "MotionDonutChart", "MotionAreaChart", "MotionLineChart", "MotionRankingChart"];
-        for (var i = 0; i < keywords.Length; i++)
-            if (keywords[i].Any(word => prompt.Contains(word, StringComparison.OrdinalIgnoreCase))) { chart = kinds[i]; break; }
+        var chart = RequestedChart(prompt) ?? Chart;
         return [
             new { id = "title", type = "Heading", props = new { text = Title } },
             new { id = "metrics", type = "SummaryMetrics", props = new { } },
             new { id = "chart", type = chart, props = new { Label, Color = "Tertiary" }, data = new { Values = Id, Labels = Id } },
             new { id = "note", type = "Markdown", props = new { text = Note } },
-            new { id = "compare", type = "ActionButton", props = new { text = T("Compare with last week", "Comparer à la semaine précédente") }, action = "compare" }
+            new { id = "compare", type = "ActionButton", props = new { text = CompareLabel(false) }, action = "compare" }
         ];
     }
 

@@ -71,12 +71,21 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
     private static async IAsyncEnumerable<string> Simulate(DemoScenario example, string prompt,
         GenerativeDocument? current, [EnumeratorCancellation] CancellationToken token)
     {
-        bool Has(params string[] words) => words.Any(w => prompt.Contains(w, StringComparison.OrdinalIgnoreCase));
+        bool Has(string words) => DemoScenario.Mentions(prompt, words);
+        string Label(bool shown) => JsonSerializer.Serialize(new { op = "update", id = "compare",
+            props = new { text = DemoScenario.CompareLabel(shown) } });
         string Put(string id, object component) => current?.Contains(id) == true
             ? JsonSerializer.Serialize(new { op = "replace", id, component })
             : JsonSerializer.Serialize(new { op = "add", component });
         // The page prefills this prompt, so it must work on every turn, not only the first.
         var suggested = prompt.Trim() == example.Prompt;
+        var requested = DemoScenario.RequestedChart(prompt) ?? (suggested || current == null ? example.Chart : null);
+        const string week = @"compar\w*|previous|précédente?s?";
+        var hide = Has(@"(?:hide|remove|masque[rz]?|supprime[rz]?|retire[rz]?|enlève|enleve[rz]?|cache[rz]?)\s+(?:\w+\s+){0,2}(?:" + week + ")");
+        var compare = !hide && Has(week);
+        var details = Has("explore[rz]?|tables?|tableaux?|forms?|formulaires?|détails?|filtre[rsz]?");
+        var shown = current?.Contains("prior") == true;
+        var button = current == null || current.GetComponentType("compare") == "ActionButton";
         if (current == null)
         {
             await foreach (var change in example.Simulate(prompt, token)) yield return change;
@@ -84,20 +93,24 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
         else
         {
             await Task.Delay(250, token);
-            if (suggested || Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement"))
-                yield return Put("chart", example.Components(prompt)[2]);
+            if (requested != null) yield return Put("chart", example.Components(prompt)[2]);
+            else if (hide && !shown && !details)
+                throw new FormatException(T("No comparison to hide.", "Aucune comparaison à masquer."));
+            else if (!hide && !compare && !details)
+                throw new FormatException(T("Try “bar chart”, “donut”, “compare” or “table”.", "Essayez « barres », « anneau », « comparer » ou « tableau »."));
         }
 
-        if (Has("compar", "previous", "précédente"))
+        if (hide && shown)
         {
-            yield return Put("prior", new { id = "prior", type = example.Chart,
-                props = new { Label = T("Last week · ", "Semaine précédente · ") + example.Label },
-                data = new { Values = "previous", Labels = "previous" } });
-            if (current == null || current.GetComponentType("compare") == "ActionButton")
-                yield return JsonSerializer.Serialize(new { op = "update", id = "compare",
-                    props = new { text = T("Hide comparison", "Masquer la comparaison") } });
+            yield return JsonSerializer.Serialize(new { op = "remove", id = "prior" });
+            if (button) yield return Label(false);
         }
-        if (Has("explore", "table", "form", "détail", "filtre"))
+        else if (compare || shown && requested != null)
+        {
+            yield return Put("prior", example.Comparison(requested ?? current?.GetComponentType("chart")));
+            if (button) yield return Label(true);
+        }
+        if (details)
         {
             var series = new { Values = example.Id, Labels = example.Id };
             var items = new { Items = example.Id };
@@ -117,8 +130,5 @@ internal sealed class DemoConversation(GenerativeCatalog catalog, GenerationPoli
                 }
             });
         }
-        if (current != null && !suggested && !Has("chart", "courbe", "barre", "donut", "anneau", "area", "aire", "ranking", "classement",
-            "compar", "previous", "précédente", "explore", "table", "form", "détail", "filtre"))
-            throw new FormatException(T("Try a chart, comparison or table.", "Essayez une courbe, une comparaison ou un tableau."));
     }
 }

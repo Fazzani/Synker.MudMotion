@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using MudBlazor;
+using static Synker.MudMotion.MotionLanguage;
 
 namespace Synker.MudMotion.Generative;
 
@@ -38,15 +39,34 @@ public sealed class GenerativeDocument
 
 public sealed partial class GenerativeCatalog
 {
-    private T Read<T>(string input) where T : class
+    private TValue Read<TValue>(string input) where TValue : class
     {
-        if (Encoding.UTF8.GetByteCount(input) > MaxBytes) throw new FormatException("Document too large.");
+        var bytes = Encoding.UTF8.GetBytes(input);
+        if (bytes.Length > MaxBytes) throw new FormatException(T("Document too large.", "Document trop volumineux."));
         try
         {
-            return JsonSerializer.Deserialize<T>(input, json) ?? throw new FormatException("Empty document.");
+            var result = JsonSerializer.Deserialize<TValue>(input, json)
+                ?? throw new FormatException(T("Empty document.", "Document vide."));
+            // JsonElement keeps its text raw: half of a surrogate pair would only throw once read.
+            var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = json.MaxDepth });
+            while (reader.Read())
+                if (reader.ValueIsEscaped) reader.GetString();
+            return result;
         }
-        catch (JsonException ex) { throw new FormatException($"Invalid JSON at {ex.Path}.", ex); }
+        catch (JsonException ex)
+        {
+            var line = ex.LineNumber is { } number ? T($", line {number + 1}", $", ligne {number + 1}") : "";
+            var path = ex.Path is { Length: > 2 } ? $" ({Short(ex.Path)})" : "";
+            throw new FormatException(T("Invalid JSON", "JSON invalide") + line + path + ".", ex);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new FormatException(T("Invalid Unicode text: a surrogate pair is incomplete.",
+                "Texte Unicode invalide : une paire de substitution est incomplète."), ex);
+        }
     }
+
+    private static string Short(string text) => text.Length <= 64 ? text : text[..64] + "…";
 
     public GenerativeDocument Parse(string input, IReadOnlyDictionary<string, Series> data) =>
         Validate(Read<Document>(input), data);
@@ -55,35 +75,41 @@ public sealed partial class GenerativeCatalog
     {
         Identifier(source.Id);
         if (source.Version != "1.0" || source.Components.Count > MaxComponents)
-            throw new FormatException("Unsupported version or component limit exceeded.");
+            throw new FormatException(T($"Unsupported version, or more than {MaxComponents} components.",
+                $"Version non prise en charge, ou plus de {MaxComponents} composants."));
         var ids = new HashSet<string>();
         var blocks = new List<Block>();
         foreach (var root in source.Components) Visit(root, null, 1);
 
         void Visit(Node node, Node? parent, int depth)
         {
+            FormatException Refuse(string english, string french) => new(node is null ? T(english, french)
+                : T($"Component “{node.Id}”: {english}", $"Composant « {node.Id} » : {french}"));
             if (depth > MaxDepth || blocks.Count >= MaxComponents)
-                throw new FormatException("Component depth or count exceeded.");
-            if (node is null || !ids.Add(Identifier(node.Id))) throw new FormatException("Missing or repeated component.");
-            if (!types.TryGetValue(node.Type, out var def)) throw new FormatException("Unknown component.");
+                throw new FormatException(T($"More than {MaxDepth} levels or {MaxComponents} components.",
+                    $"Plus de {MaxDepth} niveaux ou de {MaxComponents} composants."));
+            if (node is null) throw Refuse("Missing component.", "Composant manquant.");
+            if (!ids.Add(Identifier(node.Id))) throw Refuse("this id is already used.", "cet identifiant est déjà utilisé.");
+            if (!types.TryGetValue(node.Type, out var def)) throw Refuse($"unknown type “{Short(node.Type)}”.", $"type « {Short(node.Type)} » inconnu.");
             if (def.Container != (node.Children != null) || (parent?.Type == "MudGrid") != (node.Type == "MudItem"))
-                throw new FormatException("Invalid child structure. MudGrid requires MudItem children.");
+                throw Refuse("invalid children. MudGrid requires MudItem children.", "enfants non valides. MudGrid attend des enfants MudItem.");
             if (node.Type == "ActionButton" ? node.Action is null || !actions.Contains(node.Action) : node.Action != null)
-                throw new FormatException("Unsupported action.");
-            if (node.Props.Keys.Any(key => !def.Fields.TryGetValue(key, out var t) || t.IsArray))
-                throw new FormatException("Unknown or data-only parameter.");
+                throw Refuse("unsupported action.", "action non prise en charge.");
+            if (node.Props.Keys.FirstOrDefault(key => !def.Fields.TryGetValue(key, out var t) || t.IsArray) is { } extra)
+                throw Refuse($"unknown or data-only parameter “{Short(extra)}”.", $"paramètre « {Short(extra)} » inconnu ou réservé aux données.");
             Dictionary<string, object> parameters = [];
             foreach (var (key, type) in def.Fields)
             {
                 if (type.IsArray) continue;
-                if (node.Props.TryGetValue(key, out var value)) parameters.Add(key, ConvertValue(type, value));
+                if (node.Props.TryGetValue(key, out var value)) parameters.Add(key, ConvertValue(type, value)
+                    ?? throw Refuse($"invalid value for “{key}”.", $"valeur non valide pour « {key} »."));
                 else if (type == typeof(Color)) parameters.Add(key, Color.Primary);
-                else throw new FormatException($"Missing {key}.");
+                else throw Refuse($"missing “{key}”.", $"« {key} » est manquant.");
             }
             if (node.Type == "MudItem" && (int)parameters["md"] is < 1 or > 12 ||
                 node.Type == "ThinkingStates" && (int)parameters["Step"] is < 0 or > 3 ||
                 node.Type == "MotionProgress" && (double)parameters["Value"] is < 0 or > 100)
-                throw new FormatException("Parameter out of range.");
+                throw Refuse("parameter out of range.", "paramètre hors limites.");
             // Rendering would throw on the same text and end the circuit.
             if (node.Type == "Markdown" && def.Component == typeof(TextBlock)) TextBlock.ToHtml((string)parameters["text"]);
             string? seriesKey = null;
@@ -93,7 +119,7 @@ public sealed partial class GenerativeCatalog
                     !data.TryGetValue(Identifier(items), out var choices) || choices.Labels.Length is < 1 or > 128 ||
                     choices.Labels.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 128) ||
                     choices.Labels.Distinct().Count() != choices.Labels.Length)
-                    throw new FormatException("Invalid choices.");
+                    throw Refuse("invalid choices.", "choix non valides.");
                 parameters.Add("Items", choices.Labels.ToArray());
             }
             else if (def.Chart)
@@ -104,22 +130,23 @@ public sealed partial class GenerativeCatalog
                     series.Values.Length is < 1 or > 128 || series.Labels.Length != series.Values.Length ||
                     series.Labels.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 128) ||
                     series.Values.Any(n => !double.IsFinite(n) || Math.Abs(n) > 1e12 || node.Type == "MotionDonutChart" && n < 0))
-                    throw new FormatException("Invalid chart data.");
+                    throw Refuse("invalid chart data.", "données de graphique non valides.");
                 seriesKey = values;
                 parameters.Add("Values", series.Values.ToArray());
                 parameters.Add("Labels", series.Labels.ToArray());
             }
-            else if (node.Data != null) throw new FormatException("Unexpected data binding.");
+            else if (node.Data != null) throw Refuse("unexpected data binding.", "liaison de données inattendue.");
             blocks.Add(new(node.Id, node.Type, def.Component, parameters, node.Action, parent?.Id, seriesKey));
             if (node.Children != null)
                 foreach (var child in node.Children) Visit(child, node, depth + 1);
         }
         var canonical = JsonSerializer.Serialize(source, json);
-        if (Encoding.UTF8.GetByteCount(canonical) > MaxBytes) throw new FormatException("Document too large.");
+        if (Encoding.UTF8.GetByteCount(canonical) > MaxBytes)
+            throw new FormatException(T("Document too large.", "Document trop volumineux."));
         return new(this, source, blocks, canonical);
     }
 
-    private static object ConvertValue(Type type, JsonElement value)
+    private static object? ConvertValue(Type type, JsonElement value)
     {
         if (value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 and <= 1024 } s)
         {
@@ -133,7 +160,7 @@ public sealed partial class GenerativeCatalog
         }
         if (type == typeof(bool) && value.ValueKind is JsonValueKind.True or JsonValueKind.False)
             return value.GetBoolean();
-        throw new FormatException($"Invalid {type.Name} parameter.");
+        return null;
     }
 
     public GenerativeDocument Apply(GenerativeDocument current, string operation, IReadOnlyDictionary<string, Series> data)

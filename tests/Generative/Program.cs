@@ -35,6 +35,10 @@ if (catalog.Parse(Doc(markdown.Replace("Hello", "> - **Hello**")), data).Count !
 Reject(() => catalog.Parse(Doc(markdown.Replace("Hello", new string('>', 128) + "x")), data));
 Reject(() => catalog.Apply(catalog.Parse(Doc(markdown), data),
     """{"op":"update","id":"title","props":{"text":"DEEP"}}""".Replace("DEEP", new string('>', 128)), data));
+// Half of a surrogate pair can't be read as text. It is refused on every entry.
+Reject(() => catalog.Parse(Doc(title.Replace("Hello", "\\ud800")), data));
+Reject(() => catalog.Parse(Doc(title.Replace("text", "\\ud800")), data));
+if (catalog.Parse(Doc(title.Replace("Hello", "\\ud83d\\ude00")), data).Count != 1) throw new Exception("Emoji refused.");
 Reject(() => catalog.Parse(Doc(chart), new Dictionary<string, Series> { ["api"] = new([double.NaN], ["A"]) }));
 Reject(() => catalog.Apply(initial, """{"op":"remove","id":"absent"}""", data));
 Reject(() => catalog.Apply(initial, """{"op":"update","id":"title","props":{"Style":"red"}}""", data));
@@ -47,6 +51,10 @@ var surface = GenerativeCatalog.ToA2UI(initial).ToArray();
 if (catalog.FromA2UI(surface[0], surface[1], data).Json != initial.Json) throw new Exception("Surface mismatch.");
 Reject(() => catalog.FromA2UI(surface[0], surface[1].Replace("sample", "other"), data));
 Reject(() => catalog.FromA2UI(surface[0], surface[1].Replace("Heading", "Unknown"), data));
+var basic = new GenerativeCatalog(new GenerativeOptions().AddMudBlazorComponents().AddLayouts());
+Reject(() => basic.FromA2UI(
+    """{"version":"v0.9","createSurface":{"surfaceId":"s","catalogId":"CATALOG"}}""".Replace("CATALOG", GenerativeCatalog.BasicCatalogId),
+    """{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Column","children":["t"]},{"id":"t","component":"Text","text":"\ud800"}]}}""", data));
 static async IAsyncEnumerable<ChatResponseUpdate> Chunks()
 {
     yield return new(ChatRole.Assistant, title[..5]);

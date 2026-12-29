@@ -16,8 +16,15 @@ internal static class DemoStream
         var text = input.Messages?.LastOrDefault(m => m?.Role == "user")?.Content;
         if (example == null || input.ThreadId is not { Length: > 0 and <= 128 } ||
             input.RunId is not { Length: > 0 and <= 128 } || text is not { ValueKind: JsonValueKind.String } ||
-            text.Value.GetString() is not { Length: > 0 and <= 800 } prompt) return Results.BadRequest();
+            Read(text.Value) is not { Length: > 0 and <= 800 } prompt) return Results.BadRequest();
         return TypedResults.ServerSentEvents(Events(input, example, prompt, catalog, token));
+    }
+
+    // Half of a surrogate pair passes the JSON parser and only throws here.
+    private static string? Read(JsonElement text)
+    {
+        try { return text.GetString(); }
+        catch (InvalidOperationException) { return null; }
     }
 
     private static async IAsyncEnumerable<SseItem<string>> Events(Request input, DemoScenario scenario, string prompt,

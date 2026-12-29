@@ -85,23 +85,33 @@
                 <h2><label for="gen-json">JSON</label></h2>
                 <MudButton Size="Size.Small" Color="Color.Primary" OnClick="Apply" Disabled="@Busy">@T("Apply JSON", "Appliquer le JSON")</MudButton>
             </header>
-            <textarea id="gen-json" spellcheck="false" maxlength="@Catalog.MaxBytes" readonly="@Busy" @bind="_source"></textarea>
+            <textarea @ref="_editor" id="gen-json" spellcheck="false" maxlength="@Catalog.MaxBytes" readonly="@Busy" @bind="_source"></textarea>
+            @* Below the editor: appearing above would move Apply away while it is being pressed. *@
+            <div class="gen-draft">
+                <span role="status">@(Draft ? T("Unapplied changes", "Modifications non appliquées") : null)</span>
+                @if (Draft)
+                {
+                    <MotionIconButton Icon="@Icons.Material.Outlined.Undo" Size="Size.Small" Disabled="@Busy" OnClick="DiscardDraft"
+                                      Label="@T("Discard changes", "Abandonner les modifications")" />
+                }
+            </div>
         </section>
     </div>
 </main>
 
 @code {
-    private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, NewLine = "\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly DemoScenario[] _examples = DemoScenario.Examples();
     private DemoScenario _example = default!;
     private GenerativeDocument _document = default!;
     private Dictionary<string, Series> _data = [];
-    private string _source = "", _prompt = "";
+    private string _source = "", _applied = "", _prompt = "";
+    private bool Draft => _source != _applied;
     private string? _error;
     private CancellationTokenSource? _run;
     private AIAgent? _agent;
     private bool _live;
-    private ElementReference _promptInput;
+    private ElementReference _promptInput, _editor;
     private GenerativeDocument? _beforeRun;
     private int _session;
     private DemoConversation _conversation = default!;
@@ -122,7 +132,14 @@
             var labels = _example.Current.Labels;
             var start = Math.Max(0, Array.IndexOf(labels, values.GetValueOrDefault("pick")?.Text));
             var end = Array.IndexOf(labels, values.GetValueOrDefault("search")?.Text);
-            next["range"] = new(null, start, end < 0 ? null : Math.Max(start, end));
+            if (end >= 0 && end < start)
+            {
+                // The bound just edited wins and the other one follows.
+                if (values.GetValueOrDefault("search") != _fields.GetValueOrDefault("search")) start = end;
+                else end = start;
+                next["pick"] = next["search"] = new(labels[start]);
+            }
+            next["range"] = new(null, start, end < 0 ? null : end);
         }
         _fields = next;
     }
@@ -166,17 +183,33 @@
         _prompt = example.Prompt;
         _data = new() { [example.Id] = example.Current, ["previous"] = example.Previous };
         Show(Create(example.Components(_prompt)));
+        Discard();
     }
 
     private GenerativeDocument Create(object[] components) =>
         Catalog.Parse(JsonSerializer.Serialize(new { version = "1.0", id = _example.Id, components }), _data);
 
+    // Only Apply and Discard replace a draft.
     private void Show(GenerativeDocument document)
     {
+        var draft = Draft;
         _document = document;
-        _source = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(document.Json), Pretty);
+        _applied = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(document.Json), Pretty);
+        if (!draft) _source = _applied;
         _error = null;
     }
+
+    private void Discard() => _source = _applied;
+
+    // The button goes away with the draft.
+    private async Task DiscardDraft()
+    {
+        Discard();
+        await _editor.FocusAsync();
+    }
+
+    private GenerativeDocument Relabel(GenerativeDocument document, string button, bool shown) => Catalog.Apply(document,
+        JsonSerializer.Serialize(new { op = "update", id = button, props = new { text = DemoScenario.CompareLabel(shown) } }), _data);
 
     private void Apply()
     {
@@ -184,7 +217,11 @@
         {
             var next = Catalog.Parse(_source, _data);
             if (next.Id != _document.Id) { _fields = new Dictionary<string, FieldValue>(); _conversation.Reset(); }
+            var shown = next.Contains("prior");
+            if (shown != _document.Contains("prior") && next.GetComponentType("compare") == "ActionButton")
+                next = Relabel(next, "compare", shown);
             Show(next);
+            Discard();
         }
         catch (FormatException ex) { _error = ex.Message; }
     }
@@ -229,17 +266,9 @@
         try
         {
             var active = _document.Contains("prior");
-            var chart = _document.GetComponentType("chart");
             var toggle = active ? """{"op":"remove","id":"prior"}""" :
-                JsonSerializer.Serialize(new { op = "add", component = new {
-                    id = "prior", type = chart is "MotionBarChart" or "MotionLineChart" or "MotionAreaChart"
-                        or "MotionDonutChart" or "MotionRankingChart" ? chart : _example.Chart,
-                    props = new { Label = T("Last week · ", "Semaine précédente · ") + _example.Label, Color = "Primary" },
-                    data = new { Values = "previous", Labels = "previous" }
-                }});
-            var changed = Catalog.Apply(_document, toggle, _data);
-            var text = active ? T("Compare with last week", "Comparer à la semaine précédente") : T("Hide comparison", "Masquer la comparaison");
-            Show(Catalog.Apply(changed, JsonSerializer.Serialize(new { op = "update", id = action.Id, props = new { text } }), _data));
+                JsonSerializer.Serialize(new { op = "add", component = _example.Comparison(_document.GetComponentType("chart")) });
+            Show(Relabel(Catalog.Apply(_document, toggle, _data), action.Id, !active));
         }
         catch (FormatException ex) { _error = ex.Message; }
     }

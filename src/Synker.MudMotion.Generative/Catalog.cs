@@ -141,7 +141,7 @@ public sealed partial class GenerativeCatalog
     private const string Pattern = "^[a-zA-Z][a-zA-Z0-9._-]{0,63}$";
     internal static string Identifier(string? id) =>
         id is not null && !id.Contains('\n') && System.Text.RegularExpressions.Regex.IsMatch(id, Pattern)
-        ? id : throw new FormatException("Invalid identifier.");
+        ? id : throw new FormatException(MotionLanguage.T($"Invalid identifier “{Short(id ?? "")}”.", $"Identifiant « {Short(id ?? "")} » non valide."));
 
     private static object Field(Type type)
     {

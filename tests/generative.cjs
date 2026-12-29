@@ -72,6 +72,116 @@ module.exports = async function checkGenerative(browser, origin) {
     await button('Switch to light mode').click();
     await page.locator('[data-theme=light]').waitFor();
     assert.deepEqual(errors, []);
+
+    const visit = async lang => {
+        const next = await browser.newPage({ viewport: { width: 1240, height: 900 }, reducedMotion: 'reduce' });
+        next.setDefaultTimeout(7500);
+        await next.context().addCookies([{ name: '.AspNetCore.Culture', value: encodeURIComponent(`c=${lang}|uic=${lang}`), url: origin }]);
+        await next.goto(origin + '/generative');
+        await next.locator('[data-id=chart] [data-motion-chart=line]').waitFor();
+        await next.waitForFunction(() => document.activeElement !== document.body);
+        const alert = next.getByRole('alert');
+        return { next, alert,
+            press: name => next.getByRole('button', { name, exact: true }).click(),
+            json: next.locator('#gen-json'),
+            ask: async (prompt, refused) => {
+                await next.locator('.gen-prompt input').fill(prompt);
+                await next.locator('.gen-prompt button').click();
+                if (refused) await alert.getByText(refused).waitFor();
+                else {
+                    await next.waitForFunction(() => document.querySelector('.gen-prompt input').readOnly);
+                    await next.waitForFunction(() => !document.querySelector('.gen-prompt input').readOnly);
+                    assert.equal(await alert.count(), 0, prompt);
+                }
+            } };
+    };
+
+    // The simulator does what was asked, or says that it can't.
+    {
+        const { next, ask, press } = await visit('en');
+        const kind = id => next.locator(`[data-id=${id}] [data-motion-chart]`).getAttribute('data-motion-chart');
+        await ask('bar chart');
+        await ask('compare');
+        assert.deepEqual([await kind('chart'), await kind('prior')], ['bar', 'bar']);
+        await ask('area');
+        assert.deepEqual([await kind('chart'), await kind('prior')], ['area', 'area']);
+        await ask('hide the comparison');
+        await next.locator('[data-id=prior]').waitFor({ state: 'detached' });
+        await next.getByRole('button', { name: 'Compare with last week', exact: true }).waitFor();
+        await ask('hide the comparison', 'No comparison to hide');
+        assert.equal(await next.locator('[data-id=prior]').count(), 0);
+        await ask('pie chart', 'Try');
+        await ask('Montre les ventes par partenaire', 'Try');
+        assert.equal(await kind('chart'), 'area');
+        await next.close();
+    }
+
+    // The last date picked wins, and the other one follows in the form as in the table.
+    {
+        const { next, ask } = await visit('en');
+        await ask('table');
+        await next.locator('[data-id=pick] .mud-input-control').first().click();
+        await next.locator('.mud-popover-open').getByText('Fri', { exact: true }).click();
+        const end = next.locator('[data-id=search]').getByRole('combobox');
+        await end.fill('Tue');
+        await end.press('Enter');
+        await next.waitForFunction(() => document.querySelectorAll('[data-id=rows] tbody tr').length === 1);
+        await next.locator('[data-id=rows] tbody').getByText('Tue', { exact: true }).waitFor();
+        await next.waitForFunction(() => document.querySelector('[data-id=pick] input').value === 'Tue' ||
+            document.querySelector('[data-id=pick] .mud-input-slot').textContent.trim() === 'Tue');
+        assert.equal(await end.inputValue(), 'Tue');
+        await next.close();
+    }
+
+    // An unapplied draft stays in the editor until it is applied or discarded.
+    {
+        const { next, alert, ask, press, json } = await visit('en');
+        await ask('bar chart');
+        const draft = '{ "draft": true }';
+        await json.fill(draft);
+        await ask('pizza', 'Try');
+        assert.equal(await json.inputValue(), draft);
+        await press('Compare with last week');
+        await next.locator('[data-id=prior]').waitFor();
+        assert.equal(await json.inputValue(), draft);
+        await press('Discard changes');
+        await next.waitForFunction(() => document.querySelector('#gen-json').value.includes('"prior"'));
+        await next.waitForFunction(() => document.activeElement.id === 'gen-json');
+        await next.close();
+    }
+
+    // The compare button follows the document, whoever removed the comparison. Half a surrogate pair is refused.
+    {
+        const { next, alert, press, json } = await visit('en');
+        await press('Compare with last week');
+        await next.locator('[data-id=prior]').waitFor();
+        const doc = JSON.parse(await json.inputValue());
+        doc.components = doc.components.filter(component => component.id !== 'prior');
+        await json.fill(JSON.stringify(doc));
+        await press('Apply JSON');
+        await next.locator('[data-id=prior]').waitFor({ state: 'detached' });
+        await next.getByRole('button', { name: 'Compare with last week', exact: true }).waitFor();
+        await json.fill('{"version":"1.0","id":"api","components":[{"id":"a","type":"Text","props":{"text":"\\ud800"}}]}');
+        await press('Apply JSON');
+        await alert.getByText('Unicode').waitFor();
+        await next.close();
+    }
+    const reply = await page.request.post(origin + '/generative/ag-ui?scenario=api', { headers: { 'content-type': 'application/json' },
+        data: '{"threadId":"t","runId":"r","messages":[{"role":"user","content":"\\ud800"}]}' });
+    assert.equal(reply.status(), 400);
+
+    // Errors are translated and say where to look.
+    {
+        const { next, alert, press, json } = await visit('fr');
+        const text = await json.inputValue();
+        await json.fill(text.replace(',', ''));
+        await press('Appliquer le JSON');
+        await alert.getByText('ligne 3').waitFor();
+        await json.fill(text.replace('"id": "metrics"', '"id": "title"'));
+        await press('Appliquer le JSON');
+        await alert.getByText('« title »').waitFor();
+        await next.close();
+    }
     await page.close();
 
     const mobile = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce' });
