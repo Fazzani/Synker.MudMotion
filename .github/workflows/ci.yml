@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   validate:
-    if: "!startsWith(github.ref, 'refs/tags/v-generative-')"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -31,7 +30,7 @@ jobs:
       - name: Déterminer la version
         run: |
           version="0.0.0-ci.${GITHUB_RUN_NUMBER}"
-          if [[ $GITHUB_REF_TYPE == tag ]]; then
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != v-generative-* ]]; then
             [[ $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
             version=${GITHUB_REF_NAME#v}
           fi
@@ -40,7 +39,7 @@ jobs:
         run: |
           dotnet publish src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
           dotnet pack src/Synker.MudMotion/Synker.MudMotion.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
-          dotnet pack src/Synker.MudMotion.Generative -c Release --no-build -p:Version=1.3.2 -o "$RUNNER_TEMP/preview"
+          dotnet pack src/Synker.MudMotion.Generative -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/preview"
       - name: Vérifier les contrats et compiler le serveur MCP
         run: |
           dotnet run --project tests/Generative -c Release
@@ -71,7 +70,6 @@ jobs:
           retention-days: 7
 
   container:
-    if: "!startsWith(github.ref, 'refs/tags/v-generative-')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -132,8 +130,9 @@ jobs:
           dotnet nuget push "Synker.MudMotion.${GITHUB_REF_NAME#v}.nupkg" \
             --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
 
-  generative-preview:
-    if: github.ref == 'refs/tags/v-generative-0.1.0-preview' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+  generative:
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v-generative-') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [validate, container]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: nuget
@@ -148,14 +147,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Préparer le paquet Generative
-        run: dotnet pack src/Synker.MudMotion.Generative -c Release -p:Version=1.3.2 -o "$RUNNER_TEMP/preview"
+        run: |
+          version=${GITHUB_REF_NAME#v-generative-}
+          [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.]+)?$ ]] || exit 1
+          # The package depends on the last stable MudMotion that NuGet.org serves.
+          motion=$(curl --fail --silent --show-error --retry 3 https://api.nuget.org/v3-flatcontainer/synker.mudmotion/index.json |
+            jq -er '[.versions[] | select(contains("-") | not)] | last')
+          dotnet pack src/Synker.MudMotion.Generative -c Release -p:Version="$motion" -p:GenerativeVersion="$version" -o "$RUNNER_TEMP/generative"
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
         id: login
         with:
           user: heni.fazzani
-      - name: Publier uniquement la preview Generative
+      - name: Publier le paquet Generative
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push "$RUNNER_TEMP/preview/Synker.MudMotion.Generative.0.1.0-preview.nupkg" \
-            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          dotnet nuget push "$RUNNER_TEMP/generative/Synker.MudMotion.Generative.${GITHUB_REF_NAME#v-generative-}.nupkg" \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"

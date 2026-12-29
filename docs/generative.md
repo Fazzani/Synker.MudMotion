@@ -10,13 +10,13 @@ The Playground exposes its [JSON Schema](http://127.0.0.1:5187/generative/schema
 
 ## Add it to an app
 
-Follow the [MudMotion setup](https://github.com/Fazzani/Synker.MudMotion#quick-start) for MudBlazor, assets and interactive rendering. Reference the Generative project or build the local preview package from the repository root.
+Follow the [MudMotion setup](https://github.com/Fazzani/Synker.MudMotion#quick-start) for MudBlazor, assets and interactive rendering. Then add the preview package, or reference the Generative project.
 
 ```sh
-dotnet pack src/Synker.MudMotion.Generative -c Release -p:Version=1.3.2 -o artifacts
+dotnet add package Synker.MudMotion.Generative --prerelease
 ```
 
-The version argument sets the referenced MudMotion version. The companion package uses 0.1.0-preview. In Program.cs register each capability explicitly.
+In Program.cs register each capability explicitly.
 
 ```csharp
 using Synker.MudMotion.Generative;
@@ -154,4 +154,10 @@ Run `dotnet run --project tests/Generative` for the contract tests. With the Pla
 
 ## Release
 
-The preview is built against the published Synker.MudMotion 1.3.2 API. Its package version and release tag are independent of the animation library. The public Render service uses the repository Dockerfile, ASP.NET Core in Production, port 10000 and the /generative route. Keep provider credentials out of the public service. The [roadmap](https://github.com/Fazzani/Synker.MudMotion/blob/master/TODO.md) records publication and validation status separately.
+The package has its own version. A `v-generative-X.Y.Z-preview` tag publishes it once the tests pass, with a dependency on the latest stable Synker.MudMotion on NuGet.org. To build it locally, `Version` sets that dependency and `GenerativeVersion` the package:
+
+```sh
+dotnet pack src/Synker.MudMotion.Generative -c Release -p:Version=1.12.2 -p:GenerativeVersion=0.1.1-preview -o artifacts
+```
+
+The public Render service uses the repository Dockerfile, ASP.NET Core in Production, port 10000 and the /generative route. Keep provider credentials out of the public service. The [roadmap](https://github.com/Fazzani/Synker.MudMotion/blob/master/TODO.md) records publication and validation status separately.
